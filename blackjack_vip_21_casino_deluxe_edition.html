@@ -1,0 +1,3840 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Blackjack VIP 21 — Casino Deluxe</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --felt-primary: #0f5138;
+      --felt-secondary: #062619;
+      --felt-accent: #197a55;
+      --gold: #f5c542;
+      --gold-dark: #b8860b;
+      --gold-glow: rgba(245, 197, 66, 0.45);
+      --card-back-1: #1d4ed8;
+      --card-back-2: #1e1b4b;
+      --card-back-border: #60a5fa;
+      --card-w: 88px;
+      --card-h: 126px;
+      --anim-speed: 1;
+    }
+
+    @media (max-width: 640px) {
+      :root {
+        --card-w: 66px;
+        --card-h: 96px;
+      }
+    }
+
+    /* ================= TEMAS DE TAPETE (6 OPCIONES) ================= */
+    body.felt-classic {
+      --felt-primary: #0f5138;
+      --felt-secondary: #062619;
+      --felt-accent: #197a55;
+    }
+    body.felt-crimson {
+      --felt-primary: #6b1422;
+      --felt-secondary: #2b060c;
+      --felt-accent: #991b2e;
+    }
+    body.felt-neon {
+      --felt-primary: #102a5c;
+      --felt-secondary: #061026;
+      --felt-accent: #1d4ed8;
+    }
+    body.felt-obsidian {
+      --felt-primary: #222227;
+      --felt-secondary: #09090b;
+      --felt-accent: #3f3f46;
+    }
+    body.felt-emerald {
+      --felt-primary: #065f46;
+      --felt-secondary: #022c22;
+      --felt-accent: #10b981;
+    }
+    body.felt-imperial {
+      --felt-primary: #4c1d95;
+      --felt-secondary: #1e0b3b;
+      --felt-accent: #7c3aed;
+    }
+
+    /* ================= DORSOS DE CARTAS (6 DISEÑOS) ================= */
+    body.back-royal {
+      --card-back-1: #1d4ed8;
+      --card-back-2: #172554;
+      --card-back-border: #93c5fd;
+    }
+    body.back-gold {
+      --card-back-1: #b45309;
+      --card-back-2: #18181b;
+      --card-back-border: #fde047;
+    }
+    body.back-cyber {
+      --card-back-1: #0e7490;
+      --card-back-2: #311042;
+      --card-back-border: #22d3ee;
+    }
+    body.back-ruby {
+      --card-back-1: #be123c;
+      --card-back-2: #4c0519;
+      --card-back-border: #fda4af;
+    }
+    body.back-galaxy {
+      --card-back-1: #312e81;
+      --card-back-2: #090d16;
+      --card-back-border: #c084fc;
+    }
+    body.back-platinum {
+      --card-back-1: #475569;
+      --card-back-2: #0f172a;
+      --card-back-border: #f8fafc;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      background: #07090d;
+      color: #f8fafc;
+    }
+
+    /* Contenedor Principal */
+    #app-root {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      background: radial-gradient(circle at 50% 38%, var(--felt-primary) 0%, var(--felt-secondary) 78%, #04070a 100%);
+      transition: background 0.6s ease;
+      overflow: hidden;
+    }
+
+    #app-root::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image: radial-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 0);
+      background-size: 14px 14px;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    /* Canvas de Partículas / Confeti */
+    #fx-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 90;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* ================= PANTALLA LOBBY / MENÚ PRINCIPAL ================= */
+    #lobby-screen {
+      position: relative;
+      z-index: 30;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      padding: 18px 16px 24px;
+      overflow-y: auto;
+      background: radial-gradient(circle at 50% 25%, rgba(245, 197, 66, 0.12) 0%, transparent 60%);
+    }
+
+    .lobby-top-bar {
+      width: 100%;
+      max-width: 920px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .lang-selector-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(245, 197, 66, 0.35);
+      padding: 5px 10px;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+    }
+
+    .lang-select {
+      background: transparent;
+      border: none;
+      color: #f8fafc;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.8rem;
+      cursor: pointer;
+      outline: none;
+    }
+
+    .lang-select option {
+      background: #0f172a;
+      color: #f8fafc;
+    }
+
+    .lobby-center {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      max-width: 560px;
+      width: 100%;
+      gap: 18px;
+      margin: auto 0;
+    }
+
+    .lobby-emblem {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      font-size: 2.2rem;
+      filter: drop-shadow(0 6px 16px rgba(245, 197, 66, 0.45));
+    }
+
+    .lobby-title {
+      font-family: 'Cinzel', serif;
+      font-weight: 900;
+      font-size: clamp(2rem, 6vw, 3.3rem);
+      line-height: 1.05;
+      background: linear-gradient(180deg, #fef08a 0%, #f59e0b 65%, #b45309 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      letter-spacing: 2px;
+      filter: drop-shadow(0 4px 18px rgba(0, 0, 0, 0.6));
+    }
+
+    .lobby-subtitle {
+      font-size: 0.92rem;
+      color: #cbd5e1;
+      font-weight: 600;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+
+    /* Tarjeta Resumen Perfil en Lobby */
+    .profile-summary-card {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      width: 100%;
+      background: rgba(9, 14, 22, 0.78);
+      border: 1px solid rgba(245, 197, 66, 0.3);
+      border-radius: 18px;
+      padding: 14px 12px;
+      backdrop-filter: blur(10px);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+    }
+
+    .prof-stat {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+    }
+
+    .prof-val {
+      font-weight: 800;
+      font-size: 1.15rem;
+      color: #fde047;
+    }
+
+    .prof-lbl {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      color: #94a3b8;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+    }
+
+    /* Botones Principales del Lobby */
+    .lobby-menu-buttons {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      width: 100%;
+      max-width: 360px;
+    }
+
+    .lobby-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      width: 100%;
+      padding: 15px 20px;
+      border-radius: 16px;
+      border: none;
+      font-family: inherit;
+      font-weight: 800;
+      font-size: 1.02rem;
+      letter-spacing: 0.5px;
+      cursor: pointer;
+      transition: transform 0.16s ease, box-shadow 0.2s ease, filter 0.2s ease;
+    }
+
+    .lobby-btn:hover {
+      transform: translateY(-3px);
+      filter: brightness(1.08);
+    }
+
+    .lobby-btn:active {
+      transform: translateY(1px);
+    }
+
+    .lobby-btn-play {
+      background: linear-gradient(135deg, #fde047 0%, #f59e0b 55%, #d97706 100%);
+      color: #090d14;
+      box-shadow: 0 6px 0 #92400e, 0 12px 28px rgba(245, 158, 11, 0.45);
+      font-size: 1.15rem;
+    }
+
+    .lobby-btn-secondary {
+      background: rgba(15, 23, 42, 0.88);
+      color: #f8fafc;
+      border: 1.5px solid rgba(245, 197, 66, 0.4);
+      box-shadow: 0 5px 0 #05080f, 0 8px 20px rgba(0, 0, 0, 0.4);
+    }
+
+    .lobby-footer-note {
+      font-size: 0.74rem;
+      color: rgba(255, 255, 255, 0.55);
+      text-align: center;
+    }
+
+    /* ================= PANTALLA DE MESA DE JUEGO ================= */
+    #game-wrapper {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+    }
+
+    #streak-aura {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 2;
+      opacity: 0;
+      transition: opacity 0.4s ease;
+      box-shadow:
+        inset 0 0 38px rgba(245, 158, 11, 0.65),
+        inset 0 0 90px rgba(239, 68, 68, 0.35);
+      border: 3px solid rgba(251, 191, 36, 0.7);
+    }
+
+    #game-wrapper.hot-streak #streak-aura {
+      opacity: 1;
+      animation: pulseFire 1.4s infinite alternate ease-in-out;
+    }
+
+    @keyframes pulseFire {
+      0% {
+        box-shadow: inset 0 0 30px rgba(245, 158, 11, 0.5), inset 0 0 70px rgba(239, 68, 68, 0.25);
+        border-color: rgba(251, 191, 36, 0.55);
+      }
+      100% {
+        box-shadow: inset 0 0 55px rgba(251, 191, 36, 0.9), inset 0 0 115px rgba(239, 68, 68, 0.55);
+        border-color: rgba(254, 240, 138, 0.95);
+      }
+    }
+
+    @keyframes screenShake {
+      0%, 100% { transform: translate(0, 0); }
+      20% { transform: translate(-7px, 4px); }
+      40% { transform: translate(7px, -4px); }
+      60% { transform: translate(-5px, -3px); }
+      80% { transform: translate(5px, 3px); }
+    }
+
+    .shake {
+      animation: screenShake 0.42s cubic-bezier(.36,.07,.19,.97) both;
+    }
+
+    /* ================= HUD SUPERIOR ================= */
+    .top-hud {
+      position: relative;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 8px 12px;
+      background: linear-gradient(180deg, rgba(6, 10, 15, 0.9) 0%, rgba(6, 10, 15, 0.5) 100%);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(8px);
+      flex-wrap: wrap;
+    }
+
+    .hud-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .pill-box {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      background: rgba(15, 23, 42, 0.82);
+      border: 1px solid rgba(245, 197, 66, 0.28);
+      padding: 5px 11px;
+      border-radius: 999px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+    }
+
+    .bankroll-amount {
+      font-weight: 800;
+      font-size: 1rem;
+      color: #fde047;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .vip-badge {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 106px;
+    }
+
+    .vip-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: #e2e8f0;
+      text-transform: uppercase;
+    }
+
+    .vip-top span:first-child {
+      color: var(--gold);
+    }
+
+    .xp-bar-bg {
+      width: 100%;
+      height: 5px;
+      background: rgba(255, 255, 255, 0.12);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .xp-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #f59e0b, #fde047);
+      border-radius: 999px;
+      transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .streak-pill {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding: 5px 9px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 800;
+      background: rgba(30, 41, 59, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: #cbd5e1;
+      transition: all 0.3s ease;
+    }
+
+    .streak-pill.active {
+      background: linear-gradient(135deg, #b45309, #dc2626);
+      border-color: #fde047;
+      color: #fff;
+      box-shadow: 0 0 16px rgba(245, 158, 11, 0.65);
+    }
+
+    .icon-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      color: #f1f5f9;
+      padding: 6px 9px;
+      border-radius: 10px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .icon-btn:hover {
+      background: rgba(30, 41, 59, 0.95);
+      border-color: rgba(245, 197, 66, 0.5);
+      transform: translateY(-1px);
+    }
+
+    .icon-btn.active-toggle {
+      background: rgba(245, 158, 11, 0.24);
+      border-color: #fbbf24;
+      color: #fde047;
+    }
+
+    /* Panel de Misión Rápida */
+    .mission-bar {
+      position: relative;
+      z-index: 18;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin: 6px auto 0;
+      padding: 5px 14px;
+      width: min(94%, 580px);
+      background: rgba(9, 14, 22, 0.75);
+      border: 1px solid rgba(245, 197, 66, 0.25);
+      border-radius: 14px;
+      backdrop-filter: blur(6px);
+      font-size: 0.76rem;
+    }
+
+    .mission-info {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .mission-tag {
+      background: rgba(245, 197, 66, 0.18);
+      color: #fde047;
+      font-weight: 800;
+      font-size: 0.65rem;
+      padding: 2px 7px;
+      border-radius: 6px;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .mission-text {
+      color: #e2e8f0;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .mission-reward {
+      font-weight: 800;
+      color: #4ade80;
+      white-space: nowrap;
+      font-size: 0.75rem;
+    }
+
+    /* ================= ZONA CENTRAL DE MESA ================= */
+    .table-arena {
+      position: relative;
+      z-index: 10;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      padding: 6px 12px;
+      min-height: 0;
+    }
+
+    /* Zapato / Mazo visual en esquina */
+    .card-shoe {
+      position: absolute;
+      top: 10px;
+      right: 16px;
+      width: 48px;
+      height: 66px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, var(--card-back-1), var(--card-back-2));
+      border: 2px solid #fff;
+      box-shadow: -3px 3px 0 #cbd5e1, -6px 6px 0 #94a3b8, -9px 9px 16px rgba(0, 0, 0, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.68rem;
+      font-weight: 800;
+      color: #fff;
+      opacity: 0.88;
+      pointer-events: none;
+    }
+
+    @media (max-width: 640px) {
+      .card-shoe {
+        display: none;
+      }
+    }
+
+    .table-arc-markings {
+      position: absolute;
+      top: 44%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: min(92vw, 680px);
+      text-align: center;
+      pointer-events: none;
+      opacity: 0.34;
+    }
+
+    .arc-title {
+      font-family: 'Cinzel', serif;
+      font-weight: 900;
+      font-size: clamp(1.05rem, 2.8vw, 1.65rem);
+      letter-spacing: 3px;
+      color: #fde047;
+      text-transform: uppercase;
+    }
+
+    .arc-sub {
+      font-size: clamp(0.62rem, 1.5vw, 0.8rem);
+      font-weight: 700;
+      letter-spacing: 1.8px;
+      color: #ffffff;
+      margin-top: 3px;
+      text-transform: uppercase;
+    }
+
+    .hand-zone {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      gap: 5px;
+    }
+
+    .zone-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .zone-label {
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 1.4px;
+      color: rgba(255, 255, 255, 0.78);
+    }
+
+    .score-badge {
+      background: rgba(9, 13, 20, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: #fff;
+      font-weight: 800;
+      font-size: 0.82rem;
+      padding: 2px 10px;
+      border-radius: 999px;
+      min-width: 34px;
+      text-align: center;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.4);
+    }
+
+    .score-badge.blackjack {
+      background: linear-gradient(135deg, #f59e0b, #eab308);
+      color: #090d14;
+      border-color: #fef08a;
+    }
+
+    .score-badge.bust {
+      background: #dc2626;
+      border-color: #fca5a5;
+    }
+
+    .score-badge.win {
+      background: #16a34a;
+      border-color: #86efac;
+    }
+
+    .player-hands-container {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: clamp(12px, 3.5vw, 34px);
+      width: 100%;
+    }
+
+    .single-hand-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 10px;
+      border-radius: 16px;
+      border: 2px solid transparent;
+      transition: all 0.25s ease;
+    }
+
+    .single-hand-box.active-split-hand {
+      border-color: rgba(250, 204, 21, 0.85);
+      background: rgba(250, 204, 21, 0.08);
+      box-shadow: 0 0 20px rgba(250, 204, 21, 0.22);
+    }
+
+    .cards-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: var(--card-h);
+      perspective: 1000px;
+    }
+
+    /* ================= CARTAS 3D Y COMBINACIONES DE COLOR ================= */
+    .playing-card {
+      width: var(--card-w);
+      height: var(--card-h);
+      position: relative;
+      transform-style: preserve-3d;
+      transition: transform calc(0.45s * var(--anim-speed)) cubic-bezier(0.22, 1, 0.36, 1);
+      margin-left: -26px;
+      animation: dealSlideIn calc(0.36s * var(--anim-speed)) cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .playing-card:first-child {
+      margin-left: 0;
+    }
+
+    @media (max-width: 640px) {
+      .playing-card { margin-left: -22px; }
+      .playing-card:first-child { margin-left: 0; }
+    }
+
+    @keyframes dealSlideIn {
+      0% {
+        opacity: 0;
+        transform: translate(90px, -110px) rotate(14deg) scale(0.75);
+      }
+      100% {
+        opacity: 1;
+        transform: translate(0, 0) rotate(0deg) scale(1);
+      }
+    }
+
+    .playing-card.is-flipped {
+      transform: rotateY(180deg);
+    }
+
+    .card-face {
+      position: absolute;
+      inset: 0;
+      border-radius: 10px;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.48), 0 0 0 1px rgba(0, 0, 0, 0.15);
+      overflow: hidden;
+    }
+
+    /* 1. Tema Carta: Clásico Marfil (Por defecto) */
+    .card-front {
+      background: linear-gradient(145deg, #ffffff 0%, #f1f5f9 100%);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 6px 7px;
+      color: #0f172a;
+      border: 1px solid #cbd5e1;
+    }
+    .card-front.suit-hearts,
+    .card-front.suit-diamonds {
+      color: #dc2626;
+    }
+
+    /* 2. Tema Carta: Modo Oscuro Neón */
+    body.face-neon .card-front {
+      background: linear-gradient(145deg, #111827 0%, #030712 100%);
+      border: 1.5px solid #38bdf8;
+      color: #22d3ee;
+      box-shadow: 0 0 12px rgba(34, 211, 238, 0.25);
+    }
+    body.face-neon .card-front.suit-hearts,
+    body.face-neon .card-front.suit-diamonds {
+      color: #f43f5e;
+      border-color: #fb7185;
+    }
+
+    /* 3. Tema Carta: Edición Oro y Ébano */
+    body.face-gold-ebony .card-front {
+      background: linear-gradient(145deg, #1c1917 0%, #09090b 100%);
+      border: 1.5px solid #f59e0b;
+      color: #f8fafc;
+    }
+    body.face-gold-ebony .card-front.suit-hearts,
+    body.face-gold-ebony .card-front.suit-diamonds {
+      color: #fbbf24;
+    }
+
+    /* 4. Tema Carta: Cuatro Colores Pro (Estilo Póker) */
+    body.face-fourcolor .card-front {
+      background: linear-gradient(145deg, #ffffff 0%, #f8fafc 100%);
+    }
+    body.face-fourcolor .card-front.suit-spades { color: #0f172a; }
+    body.face-fourcolor .card-front.suit-hearts { color: #dc2626; }
+    body.face-fourcolor .card-front.suit-clubs { color: #15803d; }
+    body.face-fourcolor .card-front.suit-diamonds { color: #2563eb; }
+
+    /* 5. Tema Carta: Pergamino Vintage */
+    body.face-vintage .card-front {
+      background: linear-gradient(145deg, #fef3c7 0%, #fde68a 100%);
+      border: 1px solid #b45309;
+      color: #292524;
+    }
+    body.face-vintage .card-front.suit-hearts,
+    body.face-vintage .card-front.suit-diamonds {
+      color: #991b1b;
+    }
+
+    /* 6. Tema Carta: Cristal Ártico */
+    body.face-arctic .card-front {
+      background: linear-gradient(145deg, #e0f2fe 0%, #bae6fd 100%);
+      border: 1px solid #0284c7;
+      color: #0c4a6e;
+    }
+    body.face-arctic .card-front.suit-hearts,
+    body.face-arctic .card-front.suit-diamonds {
+      color: #be123c;
+    }
+
+    .card-corner {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      line-height: 1;
+      width: fit-content;
+    }
+
+    .card-corner.bottom {
+      align-self: flex-end;
+      transform: rotate(180deg);
+    }
+
+    .card-rank {
+      font-weight: 800;
+      font-size: clamp(0.92rem, 2.1vw, 1.18rem);
+      letter-spacing: -0.5px;
+    }
+
+    .card-suit-sm {
+      font-size: clamp(0.78rem, 1.7vw, 0.98rem);
+    }
+
+    .card-center-suit {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      font-size: clamp(1.8rem, 4.1vw, 2.5rem);
+      opacity: 0.92;
+    }
+
+    /* Dorso de la carta */
+    .card-back {
+      transform: rotateY(180deg);
+      background: linear-gradient(135deg, var(--card-back-1), var(--card-back-2));
+      border: 3px solid #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .card-back::after {
+      content: "♠";
+      font-size: 1.45rem;
+      color: var(--card-back-border);
+      opacity: 0.78;
+      width: calc(100% - 10px);
+      height: calc(100% - 10px);
+      border: 1.5px dashed var(--card-back-border);
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* ================= CENTRO: APUESTA Y BANNER ================= */
+    .center-pot-area {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 64px;
+      gap: 4px;
+      z-index: 15;
+    }
+
+    .bet-circle {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-width: 124px;
+      padding: 5px 16px;
+      border-radius: 999px;
+      border: 2px dashed rgba(250, 204, 21, 0.45);
+      background: rgba(0, 0, 0, 0.28);
+      transition: all 0.25s ease;
+    }
+
+    .bet-circle.has-bet {
+      border-style: solid;
+      border-color: #facc15;
+      background: rgba(15, 23, 42, 0.85);
+      box-shadow: 0 0 18px rgba(250, 204, 21, 0.25);
+    }
+
+    .bet-label {
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      color: #94a3b8;
+      font-weight: 700;
+    }
+
+    .bet-value {
+      font-size: 1.08rem;
+      font-weight: 800;
+      color: #fde047;
+    }
+
+    .status-toast {
+      padding: 6px 18px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: clamp(0.84rem, 2.1vw, 1.02rem);
+      text-align: center;
+      background: rgba(15, 23, 42, 0.94);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
+      transform: scale(0.95);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    .status-toast.visible {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .status-toast.win {
+      background: linear-gradient(135deg, #15803d, #16a34a);
+      border-color: #86efac;
+      color: #fff;
+    }
+
+    .status-toast.blackjack {
+      background: linear-gradient(135deg, #d97706, #eab308);
+      border-color: #fef08a;
+      color: #090d14;
+    }
+
+    .status-toast.lose {
+      background: linear-gradient(135deg, #991b1b, #dc2626);
+      border-color: #fca5a5;
+      color: #fff;
+    }
+
+    .status-toast.push {
+      background: linear-gradient(135deg, #334155, #475569);
+      border-color: #cbd5e1;
+      color: #fff;
+    }
+
+    .strategy-hint {
+      display: none;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: rgba(14, 116, 144, 0.9);
+      border: 1px solid #67e8f9;
+      color: #ecfeff;
+      font-size: 0.74rem;
+      font-weight: 700;
+    }
+
+    .strategy-hint.show {
+      display: inline-flex;
+    }
+
+    /* ================= CONTROLES INFERIORES Y FICHAS ================= */
+    .bottom-dock {
+      position: relative;
+      z-index: 20;
+      background: linear-gradient(0deg, rgba(5, 8, 13, 0.96) 0%, rgba(9, 14, 22, 0.86) 100%);
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      padding: 10px 12px 14px;
+      backdrop-filter: blur(10px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .chips-rack {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: clamp(10px, 3vw, 18px);
+      flex-wrap: wrap;
+    }
+
+    .casino-chip {
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 0.84rem;
+      color: #fff;
+      cursor: pointer;
+      border: 4px dashed rgba(255, 255, 255, 0.85);
+      box-shadow: 0 5px 0 rgba(0, 0, 0, 0.55), 0 8px 16px rgba(0, 0, 0, 0.6);
+      transition: transform 0.14s ease, box-shadow 0.14s ease, opacity 0.2s ease;
+    }
+
+    @media (max-width: 480px) {
+      .casino-chip { width: 48px; height: 48px; font-size: 0.76rem; }
+    }
+
+    .casino-chip::before {
+      content: "";
+      position: absolute;
+      inset: 5px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(255, 255, 255, 0.45);
+      pointer-events: none;
+    }
+
+    .casino-chip:hover:not(:disabled) { transform: translateY(-4px) scale(1.05); }
+    .casino-chip:active:not(:disabled) { transform: translateY(2px) scale(0.97); }
+    .casino-chip:disabled { opacity: 0.35; cursor: not-allowed; }
+
+    /* Estilos de Fichas Personalizables */
+    body.chips-classic .chip-5 { background: radial-gradient(circle, #ef4444, #991b1b); }
+    body.chips-classic .chip-25 { background: radial-gradient(circle, #10b981, #065f46); }
+    body.chips-classic .chip-100 { background: radial-gradient(circle, #3b82f6, #1e3a8a); }
+    body.chips-classic .chip-500 { background: radial-gradient(circle, #a855f7, #581c87); border-color: #fde047; }
+
+    body.chips-neon .chip-5 { background: #090d16; border-color: #f43f5e; color: #fda4af; box-shadow: 0 0 14px rgba(244, 63, 94, 0.6); }
+    body.chips-neon .chip-25 { background: #090d16; border-color: #10b981; color: #6ee7b7; box-shadow: 0 0 14px rgba(16, 185, 129, 0.6); }
+    body.chips-neon .chip-100 { background: #090d16; border-color: #38bdf8; color: #7dd3fc; box-shadow: 0 0 14px rgba(56, 189, 248, 0.6); }
+    body.chips-neon .chip-500 { background: #090d16; border-color: #e879f9; color: #f5d0fe; box-shadow: 0 0 16px rgba(232, 121, 249, 0.75); }
+
+    body.chips-gold .chip-5 { background: linear-gradient(135deg, #fde047, #b45309); color: #18181b; border-color: #fff; }
+    body.chips-gold .chip-25 { background: linear-gradient(135deg, #fef08a, #ca8a04); color: #18181b; border-color: #fff; }
+    body.chips-gold .chip-100 { background: linear-gradient(135deg, #f59e0b, #78350f); color: #fff; border-color: #fde047; }
+    body.chips-gold .chip-500 { background: linear-gradient(135deg, #18181b, #09090b); color: #fde047; border-color: #fde047; }
+
+    .actions-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      width: 100%;
+      max-width: 720px;
+    }
+
+    .action-btn {
+      flex: 1;
+      min-width: 92px;
+      max-width: 152px;
+      padding: 10px 10px;
+      border-radius: 12px;
+      border: none;
+      font-family: inherit;
+      font-weight: 800;
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      cursor: pointer;
+      color: #fff;
+      box-shadow: 0 4px 0 rgba(0, 0, 0, 0.45);
+      transition: transform 0.12s ease, filter 0.15s ease, opacity 0.2s ease;
+    }
+
+    .action-btn:hover:not(:disabled) { filter: brightness(1.1); transform: translateY(-2px); }
+    .action-btn:active:not(:disabled) { transform: translateY(2px); }
+    .action-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+
+    .btn-deal { background: linear-gradient(135deg, #eab308, #ca8a04); color: #090d14; box-shadow: 0 4px 0 #854d0e; }
+    .btn-hit { background: linear-gradient(135deg, #22c55e, #15803d); box-shadow: 0 4px 0 #14532d; }
+    .btn-stand { background: linear-gradient(135deg, #ef4444, #b91c1c); box-shadow: 0 4px 0 #7f1d1d; }
+    .btn-double { background: linear-gradient(135deg, #3b82f6, #1d4ed8); box-shadow: 0 4px 0 #1e3a8a; }
+    .btn-split { background: linear-gradient(135deg, #a855f7, #7e22ce); box-shadow: 0 4px 0 #581c87; }
+    .btn-insurance { background: linear-gradient(135deg, #06b6d4, #0e7490); box-shadow: 0 4px 0 #164e63; }
+
+    .btn-secondary {
+      background: rgba(30, 41, 59, 0.95);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      color: #e2e8f0;
+      box-shadow: 0 4px 0 #0f172a;
+      min-width: 80px;
+      font-size: 0.76rem;
+    }
+
+    .btn-rescue {
+      background: linear-gradient(135deg, #f59e0b, #dc2626);
+      color: #fff;
+      border: 1px solid #fde047;
+      max-width: 250px;
+    }
+
+    /* ================= MODALES (MANUAL, ESTUDIO VIP, STATS) ================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(3, 6, 12, 0.85);
+      backdrop-filter: blur(8px);
+      z-index: 60;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+
+    .modal-card {
+      background: #0f172a;
+      border: 1.5px solid rgba(245, 197, 66, 0.4);
+      border-radius: 22px;
+      width: 100%;
+      max-width: 620px;
+      padding: 20px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.8);
+      color: #f8fafc;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .modal-title {
+      font-family: 'Cinzel', serif;
+      font-weight: 800;
+      font-size: 1.2rem;
+      color: #fde047;
+    }
+
+    .close-modal {
+      background: rgba(255, 255, 255, 0.12);
+      border: none;
+      color: #fff;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    /* Pestañas del Manual */
+    .manual-tabs {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .manual-tab-btn {
+      background: rgba(30, 41, 59, 0.8);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: #cbd5e1;
+      padding: 7px 12px;
+      border-radius: 10px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.2s ease;
+    }
+
+    .manual-tab-btn.active {
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      color: #090d14;
+      border-color: #fde047;
+    }
+
+    .manual-section {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      font-size: 0.88rem;
+      line-height: 1.55;
+      color: #e2e8f0;
+    }
+
+    .manual-box {
+      background: rgba(30, 41, 59, 0.65);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 14px;
+      padding: 12px 14px;
+    }
+
+    .manual-box h4 {
+      color: #fde047;
+      margin-bottom: 6px;
+      font-size: 0.94rem;
+    }
+
+    .mini-cards-demo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 8px;
+      flex-wrap: wrap;
+    }
+
+    .mini-card {
+      width: 44px;
+      height: 62px;
+      border-radius: 7px;
+      background: #fff;
+      color: #0f172a;
+      font-weight: 800;
+      font-size: 0.88rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.4);
+    }
+
+    .mini-card.red { color: #dc2626; }
+
+    .strategy-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.76rem;
+      margin-top: 6px;
+    }
+
+    .strategy-table th, .strategy-table td {
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      padding: 6px 8px;
+      text-align: center;
+    }
+
+    .strategy-table th {
+      background: rgba(245, 197, 66, 0.18);
+      color: #fde047;
+    }
+
+    /* Vista Previa en Vivo en Estudio de Personalización */
+    .customizer-preview-stage {
+      background: radial-gradient(circle at 50% 50%, var(--felt-primary) 0%, var(--felt-secondary) 100%);
+      border: 2px solid rgba(245, 197, 66, 0.45);
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      gap: 12px;
+      flex-wrap: wrap;
+      box-shadow: inset 0 0 24px rgba(0, 0, 0, 0.5);
+    }
+
+    .preview-cards-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .preview-card-sample {
+      width: 58px;
+      height: 84px;
+      position: relative;
+    }
+
+    .preview-card-sample .playing-card {
+      width: 58px;
+      height: 84px;
+      margin-left: 0;
+      animation: none;
+    }
+
+    .cosmetic-section {
+      margin-bottom: 14px;
+    }
+
+    .cosmetic-section h4 {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: #fde047;
+      margin-bottom: 8px;
+    }
+
+    .cosmetic-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    @media (min-width: 520px) {
+      .cosmetic-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .cosmetic-item {
+      padding: 9px 10px;
+      border-radius: 12px;
+      background: rgba(30, 41, 59, 0.75);
+      border: 2px solid rgba(255, 255, 255, 0.1);
+      color: #f8fafc;
+      font-size: 0.75rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: left;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      transition: all 0.2s ease;
+    }
+
+    .cosmetic-item.selected {
+      border-color: #fde047;
+      background: rgba(245, 158, 11, 0.22);
+    }
+
+    .cosmetic-item.locked {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .swatch {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      border: 1.5px solid #fff;
+      flex-shrink: 0;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .stat-box {
+      background: rgba(30, 41, 59, 0.65);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 14px;
+      padding: 12px;
+      text-align: center;
+    }
+
+    .stat-num {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: #fde047;
+    }
+
+    .stat-lbl {
+      font-size: 0.72rem;
+      color: #94a3b8;
+      margin-top: 2px;
+      text-transform: uppercase;
+      font-weight: 700;
+    }
+
+    #achievement-toast {
+      position: fixed;
+      top: 68px;
+      left: 50%;
+      transform: translate(-50%, -20px);
+      background: linear-gradient(135deg, #1e293b, #0f172a);
+      border: 1.5px solid #fde047;
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 14px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      z-index: 80;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.65);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+      text-align: center;
+    }
+
+    #achievement-toast.show {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+  </style>
+</head>
+<body class="felt-classic back-royal face-ivory chips-classic">
+  <div id="app-root">
+    <canvas id="fx-canvas"></canvas>
+
+    <!-- =====================================================================
+         1. PANTALLA LOBBY / MENÚ PRINCIPAL VIP
+    ====================================================================== -->
+    <section id="lobby-screen">
+      <div class="lobby-top-bar">
+        <div class="pill-box">
+          <span>👑</span>
+          <span id="lobby-vip-badge" style="font-weight:800; font-size:0.8rem; color:#fde047;">VIP Nv. 1</span>
+        </div>
+
+        <!-- Selector Multi-Idioma -->
+        <div class="lang-selector-wrap">
+          <span>🌐</span>
+          <select id="lobby-lang-select" class="lang-select" aria-label="Idioma">
+            <option value="es">🇪🇸 Español</option>
+            <option value="en">🇺🇸 English</option>
+            <option value="pt">🇧🇷 Português</option>
+            <option value="fr">🇫🇷 Français</option>
+            <option value="de">🇩🇪 Deutsch</option>
+            <option value="it">🇮🇹 Italiano</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="lobby-center">
+        <div class="lobby-emblem">♠️ ♥️ 21 ♦️ ♣️</div>
+        <div>
+          <h1 class="lobby-title">BLACKJACK VIP 21</h1>
+          <p class="lobby-subtitle" data-i18n="lobbySubtitle">SALÓN PRIVADO DE ALTA APUESTA</p>
+        </div>
+
+        <!-- Resumen de Perfil -->
+        <div class="profile-summary-card">
+          <div class="prof-stat">
+            <span id="lobby-bankroll" class="prof-val">$1,000</span>
+            <span class="prof-lbl" data-i18n="statBankroll">Saldo</span>
+          </div>
+          <div class="prof-stat">
+            <span id="lobby-level" class="prof-val">Nv. 1</span>
+            <span class="prof-lbl" data-i18n="statVipLevel">Nivel VIP</span>
+          </div>
+          <div class="prof-stat">
+            <span id="lobby-streak" class="prof-val">0 🔥</span>
+            <span class="prof-lbl" data-i18n="statBestStreak">Mejor Racha</span>
+          </div>
+        </div>
+
+        <!-- Botones Principales del Menú -->
+        <div class="lobby-menu-buttons">
+          <button id="btn-enter-game" class="lobby-btn lobby-btn-play">
+            <span>🃏</span>
+            <span data-i18n="menuPlay">JUGAR AHORA</span>
+          </button>
+
+          <button id="btn-open-manual" class="lobby-btn lobby-btn-secondary">
+            <span>📖</span>
+            <span data-i18n="menuManual">MANUAL Y TUTORIAL</span>
+          </button>
+
+          <button id="btn-open-customizer" class="lobby-btn lobby-btn-secondary">
+            <span>🎨</span>
+            <span data-i18n="menuCustomize">PERSONALIZAR MESA Y CARTAS</span>
+          </button>
+        </div>
+      </div>
+
+      <p class="lobby-footer-note" data-i18n="lobbyFooter">Blackjack paga 3:2 • El crupier se planta en 17 • Progreso guardado automáticamente</p>
+    </section>
+
+    <!-- =====================================================================
+         2. PANTALLA MESA DE JUEGO
+    ====================================================================== -->
+    <div id="game-wrapper" class="hidden">
+      <div id="streak-aura"></div>
+
+      <!-- HUD SUPERIOR -->
+      <header class="top-hud">
+        <div class="hud-group">
+          <button id="btn-back-lobby" class="icon-btn" title="Menú Principal">
+            <span>🏠</span>
+            <span data-i18n="btnMenu">Menú</span>
+          </button>
+
+          <div class="pill-box">
+            <span>💰</span>
+            <span id="bankroll-display" class="bankroll-amount">$1,000</span>
+          </div>
+
+          <div class="pill-box vip-badge">
+            <div class="vip-top">
+              <span id="vip-level-text">VIP Nv. 1</span>
+              <span id="vip-xp-text">0/100 XP</span>
+            </div>
+            <div class="xp-bar-bg">
+              <div id="vip-xp-fill" class="xp-bar-fill"></div>
+            </div>
+          </div>
+
+          <div id="streak-badge" class="streak-pill">
+            <span>🔥</span>
+            <span id="streak-text">0</span>
+          </div>
+        </div>
+
+        <div class="hud-group">
+          <div class="lang-selector-wrap" style="padding:4px 7px;">
+            <select id="hud-lang-select" class="lang-select" style="font-size:0.74rem;" aria-label="Idioma">
+              <option value="es">ES</option>
+              <option value="en">EN</option>
+              <option value="pt">PT</option>
+              <option value="fr">FR</option>
+              <option value="de">DE</option>
+              <option value="it">IT</option>
+            </select>
+          </div>
+          <button id="btn-hud-manual" class="icon-btn" title="Manual">📖</button>
+          <button id="btn-turbo" class="icon-btn">⚡ <span data-i18n="btnTurbo">Turbo</span></button>
+          <button id="btn-hint-toggle" class="icon-btn">🧠 <span data-i18n="btnHelp">Ayuda</span></button>
+          <button id="btn-vip-shop" class="icon-btn">🎨 <span data-i18n="btnStyle">Estilo</span></button>
+          <button id="btn-stats" class="icon-btn">📊</button>
+          <button id="btn-sound" class="icon-btn">🔊</button>
+        </div>
+      </header>
+
+      <!-- PANEL DE MISIÓN RÁPIDA -->
+      <div class="mission-bar">
+        <div class="mission-info">
+          <span class="mission-tag" data-i18n="missionTag">🎯 Misión</span>
+          <span id="mission-desc" class="mission-text">...</span>
+        </div>
+        <span id="mission-reward" class="mission-reward">+$150</span>
+      </div>
+
+      <!-- MESA DE JUEGO CENTRAL -->
+      <main class="table-arena">
+        <div class="card-shoe" title="6 Mazos">6x ♠</div>
+
+        <div class="table-arc-markings">
+          <div class="arc-title">BLACKJACK VIP 21</div>
+          <div class="arc-sub" data-i18n="tableRulesBanner">BLACKJACK PAGA 3 A 2 • EL CRUPIER SE PLANTA EN 17</div>
+        </div>
+
+        <!-- ZONA DEL CRUPIER -->
+        <section class="hand-zone">
+          <div class="zone-header">
+            <span class="zone-label" data-i18n="dealerLabel">Crupier</span>
+            <span id="dealer-score" class="score-badge">0</span>
+          </div>
+          <div id="dealer-cards" class="cards-row"></div>
+        </section>
+
+        <!-- CENTRO DE MESA -->
+        <section class="center-pot-area">
+          <div id="strategy-hint-pill" class="strategy-hint">
+            <span data-i18n="hintPrefix">💡 Sugerencia:</span>
+            <strong id="strategy-hint-text">PEDIR</strong>
+          </div>
+
+          <div id="status-toast" class="status-toast"></div>
+
+          <div id="bet-circle" class="bet-circle">
+            <span class="bet-label" data-i18n="betLabel">Apuesta</span>
+            <span id="current-bet-display" class="bet-value">$0</span>
+          </div>
+        </section>
+
+        <!-- ZONA DEL JUGADOR -->
+        <section class="hand-zone">
+          <div id="player-hands-container" class="player-hands-container"></div>
+        </section>
+      </main>
+
+      <!-- PANEL INFERIOR DE FICHAS Y ACCIONES -->
+      <footer class="bottom-dock">
+        <div id="betting-controls" style="display:flex; flex-direction:column; align-items:center; gap:9px; width:100%;">
+          <div class="chips-rack">
+            <button class="casino-chip chip-5" data-val="5">$5</button>
+            <button class="casino-chip chip-25" data-val="25">$25</button>
+            <button class="casino-chip chip-100" data-val="100">$100</button>
+            <button class="casino-chip chip-500" data-val="500">$500</button>
+          </div>
+
+          <div class="actions-row">
+            <button id="btn-clear-bet" class="action-btn btn-secondary" data-i18n="btnClear">Borrar</button>
+            <button id="btn-rebet" class="action-btn btn-secondary" data-i18n="btnRebet">Repetir</button>
+            <button id="btn-allin" class="action-btn btn-secondary" data-i18n="btnAllIn">All-In</button>
+            <button id="btn-deal" class="action-btn btn-deal" disabled data-i18n="btnDeal">Repartir</button>
+            <button id="btn-rescue" class="action-btn btn-rescue hidden" data-i18n="btnRescue">🎁 Rescate Diario (+$1,000)</button>
+          </div>
+        </div>
+
+        <div id="playing-controls" class="actions-row hidden">
+          <button id="btn-hit" class="action-btn btn-hit" data-i18n="btnHit">Pedir</button>
+          <button id="btn-stand" class="action-btn btn-stand" data-i18n="btnStand">Plantarse</button>
+          <button id="btn-double" class="action-btn btn-double" data-i18n="btnDouble">Doblar</button>
+          <button id="btn-split" class="action-btn btn-split hidden" data-i18n="btnSplit">Dividir</button>
+          <button id="btn-insurance" class="action-btn btn-insurance hidden" data-i18n="btnInsurance">Seguro</button>
+        </div>
+      </footer>
+    </div>
+  </div>
+
+  <!-- NOTIFICACIÓN DE LOGRO / NIVEL -->
+  <div id="achievement-toast"></div>
+
+  <!-- =====================================================================
+       MODAL: MANUAL Y TUTORIAL INTERACTIVO
+  ====================================================================== -->
+  <div id="manual-modal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 class="modal-title" data-i18n="manualTitle">📖 Manual y Tutorial VIP</h3>
+        <button class="close-modal" data-close="manual-modal">✕</button>
+      </div>
+
+      <div class="manual-tabs">
+        <button class="manual-tab-btn active" data-tab="basics" data-i18n="tabBasics">1. Objetivo y Cartas</button>
+        <button class="manual-tab-btn" data-tab="actions" data-i18n="tabActions">2. Acciones</button>
+        <button class="manual-tab-btn" data-tab="vip" data-i18n="tabVip">3. Rachas y VIP</button>
+        <button class="manual-tab-btn" data-tab="strategy" data-i18n="tabStrategy">4. Estrategia Pro</button>
+      </div>
+
+      <div id="manual-content-area" class="manual-section"></div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       MODAL: ESTUDIO DE PERSONALIZACIÓN EN VIVO
+  ====================================================================== -->
+  <div id="vip-modal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 class="modal-title" data-i18n="customizerTitle">🎨 Estudio de Personalización</h3>
+        <button class="close-modal" data-close="vip-modal">✕</button>
+      </div>
+
+      <!-- Vista Previa en Tiempo Real -->
+      <div class="customizer-preview-stage">
+        <div class="preview-cards-group">
+          <div id="preview-card-front-1" class="preview-card-sample"></div>
+          <div id="preview-card-front-2" class="preview-card-sample"></div>
+          <div id="preview-card-back" class="preview-card-sample"></div>
+        </div>
+        <div style="display:flex; gap:8px; align-items:center;">
+          <div class="casino-chip chip-25" style="width:42px; height:42px; font-size:0.72rem; pointer-events:none;">$25</div>
+          <div class="casino-chip chip-100" style="width:42px; height:42px; font-size:0.72rem; pointer-events:none;">$100</div>
+        </div>
+      </div>
+
+      <div class="cosmetic-section">
+        <h4 data-i18n="secCardColors">Combinación de Colores de Cartas</h4>
+        <div id="face-options" class="cosmetic-grid"></div>
+      </div>
+
+      <div class="cosmetic-section">
+        <h4 data-i18n="secFelts">Tapete de la Mesa</h4>
+        <div id="felt-options" class="cosmetic-grid"></div>
+      </div>
+
+      <div class="cosmetic-section">
+        <h4 data-i18n="secBacks">Dorso de las Cartas</h4>
+        <div id="back-options" class="cosmetic-grid"></div>
+      </div>
+
+      <div class="cosmetic-section" style="margin-bottom:0;">
+        <h4 data-i18n="secChips">Estilo de Fichas</h4>
+        <div id="chip-options" class="cosmetic-grid"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       MODAL: ESTADÍSTICAS EN VIVO
+  ====================================================================== -->
+  <div id="stats-modal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 class="modal-title" data-i18n="statsTitle">📊 Estadísticas en Vivo</h3>
+        <button class="close-modal" data-close="stats-modal">✕</button>
+      </div>
+      <div class="stats-grid">
+        <div class="stat-box">
+          <div id="stat-hands" class="stat-num">0</div>
+          <div class="stat-lbl" data-i18n="statHands">Manos Jugadas</div>
+        </div>
+        <div class="stat-box">
+          <div id="stat-winrate" class="stat-num">0%</div>
+          <div class="stat-lbl" data-i18n="statWinrate">% Victorias</div>
+        </div>
+        <div class="stat-box">
+          <div id="stat-best-streak" class="stat-num">0</div>
+          <div class="stat-lbl" data-i18n="statBestStreak">Mejor Racha</div>
+        </div>
+        <div class="stat-box">
+          <div id="stat-max-bank" class="stat-num">$1,000</div>
+          <div class="stat-lbl" data-i18n="statMaxBank">Récord Saldo</div>
+        </div>
+        <div class="stat-box">
+          <div id="stat-blackjacks" class="stat-num">0</div>
+          <div class="stat-lbl" data-i18n="statBlackjacks">Blackjacks 21</div>
+        </div>
+        <div class="stat-box">
+          <div id="stat-missions" class="stat-num">0</div>
+          <div class="stat-lbl" data-i18n="statMissions">Misiones Logradas</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * ============================================================================
+     * SISTEMA MULTI-IDIOMA (i18n) COMPLETO
+     * ============================================================================
+     */
+    const TRANSLATIONS = {
+      es: {
+        lobbySubtitle: 'SALÓN PRIVADO DE ALTA APUESTA',
+        statBankroll: 'Saldo',
+        statVipLevel: 'Nivel VIP',
+        statBestStreak: 'Mejor Racha',
+        menuPlay: 'JUGAR AHORA',
+        menuManual: 'MANUAL Y TUTORIAL',
+        menuCustomize: 'PERSONALIZAR MESA Y CARTAS',
+        lobbyFooter: 'Blackjack paga 3:2 • El crupier se planta en 17 • Progreso guardado automáticamente',
+        btnMenu: 'Menú',
+        btnTurbo: 'Turbo',
+        btnHelp: 'Ayuda',
+        btnStyle: 'Estilo',
+        missionTag: '🎯 Misión',
+        tableRulesBanner: 'BLACKJACK PAGA 3 A 2 • EL CRUPIER SE PLANTA EN 17',
+        dealerLabel: 'Crupier',
+        playerHandLabel: 'Tu Mano',
+        handSplitLabel: 'Mano',
+        hintPrefix: '💡 Sugerencia:',
+        betLabel: 'Apuesta',
+        btnClear: 'Borrar',
+        btnRebet: 'Repetir',
+        btnAllIn: 'All-In',
+        btnDeal: 'Repartir',
+        btnRescue: '🎁 Rescate Diario (+$1,000)',
+        btnHit: 'Pedir',
+        btnStand: 'Plantarse',
+        btnDouble: 'Doblar',
+        btnSplit: 'Dividir',
+        btnInsurance: 'Seguro',
+        manualTitle: '📖 Manual y Tutorial VIP',
+        tabBasics: '1. Objetivo y Cartas',
+        tabActions: '2. Acciones',
+        tabVip: '3. Rachas y VIP',
+        tabStrategy: '4. Estrategia Pro',
+        customizerTitle: '🎨 Estudio de Personalización',
+        secCardColors: 'Combinación de Colores de Cartas',
+        secFelts: 'Tapete de la Mesa',
+        secBacks: 'Dorso de las Cartas',
+        secChips: 'Estilo de Fichas',
+        statsTitle: '📊 Estadísticas en Vivo',
+        statHands: 'Manos Jugadas',
+        statWinrate: '% Victorias',
+        statMaxBank: 'Récord Saldo',
+        statBlackjacks: 'Blackjacks 21',
+        statMissions: 'Misiones Logradas',
+        vipLvlShort: 'VIP Nv.',
+        lvlShort: 'Nv.',
+        // Mensajes dinámicos de juego
+        msgWinBJ: '🃏 ¡BLACKJACK NATURAL!',
+        msgWin: '🎉 ¡GANASTE!',
+        msgStreakTag: 'Racha',
+        msgBust: '💥 ¡TE PASASTE (BUST)!',
+        msgDealerWins: '❌ LA BANCA GANA',
+        msgPush: '🤝 EMPATE (PUSH) — Apuesta devuelta',
+        msgInsuranceBought: '🛡️ Seguro contratado por',
+        msgInsuranceWon: '🛡️ ¡Seguro Ganado!',
+        msgRescue: '🎁 ¡Recarga de Rescate recibida! +$1,000',
+        msgMissionDone: '🎯 ¡Misión Completada!',
+        msgLevelUp: '👑 ¡Subiste a Nivel VIP',
+        // Consejos estrategia
+        advHit: 'PEDIR',
+        advStand: 'PLANTARSE',
+        advDouble: 'DOBLAR',
+        advSplit: 'DIVIDIR',
+        // Misiones
+        m_win_21: 'Gana una mano con exactamente 21 puntos',
+        m_win_double: 'Gana tras doblar tu apuesta (Double Down)',
+        m_streak_3: 'Consigue una racha de 3 victorias seguidas',
+        m_natural_bj: 'Saca un Blackjack Natural (21 con 2 cartas)',
+        m_play_5: 'Completa 5 manos en la mesa',
+        // Cosméticos
+        c_ivory: 'Clásico Marfil',
+        c_neon: 'Oscuro Neón',
+        c_gold_ebony: 'Oro y Ébano',
+        c_fourcolor: '4 Colores Pro',
+        c_vintage: 'Pergamino Vintage',
+        c_arctic: 'Cristal Ártico',
+        f_classic: 'Verde Clásico',
+        f_crimson: 'Rojo Casino VIP',
+        f_neon: 'Azul Noche Neón',
+        f_obsidian: 'Negro Oro Elite',
+        f_emerald: 'Esmeralda Real',
+        f_imperial: 'Púrpura Imperial',
+        b_royal: 'Azul Real',
+        b_gold: 'Oro Geométrico',
+        b_cyber: 'Neón Cyber',
+        b_ruby: 'Dragón Carmesí',
+        b_galaxy: 'Galaxia Nocturna',
+        b_platinum: 'Platino Real',
+        ch_classic: 'Clásicas Casino',
+        ch_neon: 'Neón Glow',
+        ch_gold: 'Oro Macizo',
+        // Contenido Manual
+        manualBasicsHTML: `
+          <div class="manual-box">
+            <h4>🎯 Objetivo del Blackjack</h4>
+            <p>Vence al crupier sumando una puntuación lo más cercana posible a <strong>21 puntos</strong> sin pasarte. Si superas 21, pierdes automáticamente (<em>Bust</em>).</p>
+          </div>
+          <div class="manual-box">
+            <h4>🃏 Valor de las Cartas</h4>
+            <p>• <strong>2 al 10:</strong> Valen su número natural.<br>
+               • <strong>J, Q, K (Figuras):</strong> Valen <strong>10 puntos</strong> cada una.<br>
+               • <strong>As (A):</strong> Vale <strong>11 puntos</strong> o <strong>1 punto</strong> automáticamente para favorecer tu mano.</p>
+            <div class="mini-cards-demo">
+              <div class="mini-card"><span>A♠</span><small>1 o 11</small></div>
+              <div class="mini-card red"><span>K♥</span><small>10</small></div>
+              <div class="mini-card"><span>= 21</span><small>BJ 3:2</small></div>
+            </div>
+          </div>
+          <div class="manual-box">
+            <h4>⚖️ Reglas de la Banca</h4>
+            <p>• Un <strong>Blackjack Natural</strong> (As + carta de 10 en las dos primeras cartas) paga <strong>3 a 2</strong>.<br>
+               • El crupier debe pedir carta con 16 o menos y <strong>se planta en 17</strong> (blando o duro).</p>
+          </div>
+        `,
+        manualActionsHTML: `
+          <div class="manual-box">
+            <h4>🟢 Pedir (Hit)</h4>
+            <p>Solicitas una carta adicional para acercarte a 21. Puedes pedir tantas cartas como quieras mientras no superes 21.</p>
+          </div>
+          <div class="manual-box">
+            <h4>🔴 Plantarse (Stand)</h4>
+            <p>Conservas tu puntuación actual y pasas el turno al crupier.</p>
+          </div>
+          <div class="manual-box">
+            <h4>🔵 Doblar (Double Down)</h4>
+            <p>Disponible con tus primeras 2 cartas. Duplicas tu apuesta inicial a cambio de recibir <strong>exactamente una carta más</strong> y plantarte.</p>
+          </div>
+          <div class="manual-box">
+            <h4>🟣 Dividir (Split)</h4>
+            <p>Si tus dos primeras cartas tienen el mismo valor (ej. dos 8 o dos Ases), puedes separarlas en <strong>dos manos independientes</strong> igualando tu apuesta.</p>
+          </div>
+          <div class="manual-box">
+            <h4>🛡️ Seguro (Insurance)</h4>
+            <p>Si la carta visible del crupier es un <strong>As</strong>, puedes apostar la mitad de tu apuesta inicial como seguro. Si el crupier tiene Blackjack, el seguro paga <strong>2 a 1</strong>.</p>
+          </div>
+        `,
+        manualVipHTML: `
+          <div class="manual-box">
+            <h4>🔥 Modo Racha (Hot Streak)</h4>
+            <p>Al ganar <strong>3 manos consecutivas</strong>, la mesa entra en llamas doradas y obtienes un <strong>+25% de fichas extra</strong> en tus ganancias. ¡Con 5 o más victorias seguidas el bono sube al <strong>+50%</strong>!</p>
+          </div>
+          <div class="manual-box">
+            <h4>🎯 Misiones Rápidas</h4>
+            <p>En la parte superior de la mesa siempre tienes un desafío activo. Complétalo para ganar premios instantáneos en fichas y experiencia XP.</p>
+          </div>
+          <div class="manual-box">
+            <h4>👑 Niveles VIP y Desbloqueos</h4>
+            <p>Cada mano jugada otorga XP. Subir de Nivel VIP desbloquea nuevos tapetes exclusivos, dorsos de lujo y combinaciones de colores para tus cartas.</p>
+          </div>
+        `,
+        manualStrategyHTML: `
+          <div class="manual-box">
+            <h4>🧠 Guía Rápida de Estrategia Básica</h4>
+            <p>Activa el botón <strong>"Ayuda"</strong> en la mesa para recibir consejos en tiempo real, o usa esta tabla clásica:</p>
+            <table class="strategy-table">
+              <thead>
+                <tr><th>Tu Mano</th><th>Crupier 2 - 6</th><th>Crupier 7 - As</th></tr>
+              </thead>
+              <tbody>
+                <tr><td><strong>17 o más</strong></td><td>Plantarse</td><td>Plantarse</td></tr>
+                <tr><td><strong>13 a 16</strong></td><td>Plantarse</td><td>Pedir</td></tr>
+                <tr><td><strong>12</strong></td><td>Plantarse (4-6)</td><td>Pedir</td></tr>
+                <tr><td><strong>10 u 11</strong></td><td>Doblar</td><td>Doblar (si > crupier)</td></tr>
+                <tr><td><strong>Par de Ases / 8s</strong></td><td>Dividir</td><td>Dividir</td></tr>
+              </tbody>
+            </table>
+          </div>
+        `
+      },
+      en: {
+        lobbySubtitle: 'PRIVATE HIGH-STAKES LOUNGE',
+        statBankroll: 'Bankroll',
+        statVipLevel: 'VIP Level',
+        statBestStreak: 'Best Streak',
+        menuPlay: 'PLAY NOW',
+        menuManual: 'MANUAL & TUTORIAL',
+        menuCustomize: 'CUSTOMIZE TABLE & CARDS',
+        lobbyFooter: 'Blackjack pays 3:2 • Dealer stands on all 17s • Auto-saved progress',
+        btnMenu: 'Menu',
+        btnTurbo: 'Turbo',
+        btnHelp: 'Hint',
+        btnStyle: 'Style',
+        missionTag: '🎯 Quest',
+        tableRulesBanner: 'BLACKJACK PAYS 3 TO 2 • DEALER STANDS ON 17',
+        dealerLabel: 'Dealer',
+        playerHandLabel: 'Your Hand',
+        handSplitLabel: 'Hand',
+        hintPrefix: '💡 Advice:',
+        betLabel: 'Bet',
+        btnClear: 'Clear',
+        btnRebet: 'Rebet',
+        btnAllIn: 'All-In',
+        btnDeal: 'Deal',
+        btnRescue: '🎁 Daily Bailout (+$1,000)',
+        btnHit: 'Hit',
+        btnStand: 'Stand',
+        btnDouble: 'Double',
+        btnSplit: 'Split',
+        btnInsurance: 'Insurance',
+        manualTitle: '📖 VIP Manual & Tutorial',
+        tabBasics: '1. Goal & Cards',
+        tabActions: '2. Actions',
+        tabVip: '3. Streaks & VIP',
+        tabStrategy: '4. Pro Strategy',
+        customizerTitle: '🎨 Customization Studio',
+        secCardColors: 'Card Face Color Themes',
+        secFelts: 'Table Felt',
+        secBacks: 'Card Back Design',
+        secChips: 'Chip Style',
+        statsTitle: '📊 Live Statistics',
+        statHands: 'Hands Played',
+        statWinrate: 'Win Rate',
+        statMaxBank: 'Peak Bankroll',
+        statBlackjacks: 'Blackjacks 21',
+        statMissions: 'Quests Completed',
+        vipLvlShort: 'VIP Lv.',
+        lvlShort: 'Lv.',
+        msgWinBJ: '🃏 NATURAL BLACKJACK!',
+        msgWin: '🎉 YOU WIN!',
+        msgStreakTag: 'Streak',
+        msgBust: '💥 BUST! OVER 21',
+        msgDealerWins: '❌ DEALER WINS',
+        msgPush: '🤝 PUSH — Bet returned',
+        msgInsuranceBought: '🛡️ Insurance placed for',
+        msgInsuranceWon: '🛡️ Insurance Won!',
+        msgRescue: '🎁 Daily Bailout claimed! +$1,000',
+        msgMissionDone: '🎯 Quest Completed!',
+        msgLevelUp: '👑 Reached VIP Level',
+        advHit: 'HIT',
+        advStand: 'STAND',
+        advDouble: 'DOUBLE',
+        advSplit: 'SPLIT',
+        m_win_21: 'Win a hand with an exact score of 21',
+        m_win_double: 'Win after doubling down your bet',
+        m_streak_3: 'Achieve a 3-win streak in a row',
+        m_natural_bj: 'Hit a Natural Blackjack (21 in 2 cards)',
+        m_play_5: 'Complete 5 hands at the table',
+        c_ivory: 'Classic Ivory',
+        c_neon: 'Dark Neon',
+        c_gold_ebony: 'Gold & Ebony',
+        c_fourcolor: '4-Color Pro',
+        c_vintage: 'Vintage Parchment',
+        c_arctic: 'Arctic Crystal',
+        f_classic: 'Classic Green',
+        f_crimson: 'VIP Crimson',
+        f_neon: 'Midnight Neon',
+        f_obsidian: 'Obsidian Gold',
+        f_emerald: 'Royal Emerald',
+        f_imperial: 'Imperial Purple',
+        b_royal: 'Royal Blue',
+        b_gold: 'Geometric Gold',
+        b_cyber: 'Cyber Neon',
+        b_ruby: 'Crimson Dragon',
+        b_galaxy: 'Night Galaxy',
+        b_platinum: 'Royal Platinum',
+        ch_classic: 'Casino Classic',
+        ch_neon: 'Neon Glow',
+        ch_gold: 'Solid Gold',
+        manualBasicsHTML: `
+          <div class="manual-box">
+            <h4>🎯 Objective of Blackjack</h4>
+            <p>Beat the dealer by getting a hand value as close to <strong>21 points</strong> as possible without going over. Exceeding 21 results in an automatic loss (<em>Bust</em>).</p>
+          </div>
+          <div class="manual-box">
+            <h4>🃏 Card Values</h4>
+            <p>• <strong>2 through 10:</strong> Face value.<br>
+               • <strong>J, Q, K (Face cards):</strong> Worth <strong>10 points</strong> each.<br>
+               • <strong>Ace (A):</strong> Automatically counts as <strong>11</strong> or <strong>1</strong> to benefit your hand.</p>
+            <div class="mini-cards-demo">
+              <div class="mini-card"><span>A♠</span><small>1 or 11</small></div>
+              <div class="mini-card red"><span>K♥</span><small>10</small></div>
+              <div class="mini-card"><span>= 21</span><small>BJ 3:2</small></div>
+            </div>
+          </div>
+          <div class="manual-box">
+            <h4>⚖️ House Rules</h4>
+            <p>• A <strong>Natural Blackjack</strong> (Ace + 10-value card on your first two cards) pays <strong>3 to 2</strong>.<br>
+               • The dealer hits until 16 and <strong>stands on all 17s</strong>.</p>
+          </div>
+        `,
+        manualActionsHTML: `
+          <div class="manual-box">
+            <h4>🟢 Hit</h4>
+            <p>Request another card to get closer to 21. You can hit multiple times until you stand or bust.</p>
+          </div>
+          <div class="manual-box">
+            <h4>🔴 Stand</h4>
+            <p>Keep your current hand total and end your turn.</p>
+          </div>
+          <div class="manual-box">
+            <h4>🔵 Double Down</h4>
+            <p>Available on your first 2 cards. Double your bet in exchange for <strong>one final card</strong>.</p>
+          </div>
+          <div class="manual-box">
+            <h4>🟣 Split</h4>
+            <p>When dealt a pair of equal value (e.g. two 8s or two Aces), split them into <strong>two separate hands</strong> with an equal bet.</p>
+          </div>
+          <div class="manual-box">
+            <h4>🛡️ Insurance</h4>
+            <p>When the dealer's upcard is an <strong>Ace</strong>, wager half your bet as insurance. Pays <strong>2 to 1</strong> if the dealer has Blackjack.</p>
+          </div>
+        `,
+        manualVipHTML: `
+          <div class="manual-box">
+            <h4>🔥 Hot Streak Mode</h4>
+            <p>Win <strong>3 hands in a row</strong> to ignite the table with golden fire and earn <strong>+25% bonus chips</strong>! Reach 5+ consecutive wins for a <strong>+50% bonus</strong>.</p>
+          </div>
+          <div class="manual-box">
+            <h4>🎯 Quick Quests</h4>
+            <p>Complete the active mission bar at the top of the table for instant cash and XP rewards.</p>
+          </div>
+          <div class="manual-box">
+            <h4>👑 VIP Levels & Unlocks</h4>
+            <p>Every hand grants XP. Leveling up unlocks exclusive table felts, luxury card backs, and card face palettes.</p>
+          </div>
+        `,
+        manualStrategyHTML: `
+          <div class="manual-box">
+            <h4>🧠 Basic Strategy Cheat Sheet</h4>
+            <p>Toggle the <strong>"Hint"</strong> button at the table for live advice, or follow this quick guide:</p>
+            <table class="strategy-table">
+              <thead>
+                <tr><th>Your Hand</th><th>Dealer 2 - 6</th><th>Dealer 7 - Ace</th></tr>
+              </thead>
+              <tbody>
+                <tr><td><strong>17 or more</strong></td><td>Stand</td><td>Stand</td></tr>
+                <tr><td><strong>13 to 16</strong></td><td>Stand</td><td>Hit</td></tr>
+                <tr><td><strong>12</strong></td><td>Stand (4-6)</td><td>Hit</td></tr>
+                <tr><td><strong>10 or 11</strong></td><td>Double</td><td>Double (if > dealer)</td></tr>
+                <tr><td><strong>Pair of Aces / 8s</strong></td><td>Split</td><td>Split</td></tr>
+              </tbody>
+            </table>
+          </div>
+        `
+      },
+      pt: {
+        lobbySubtitle: 'SALÃO PRIVADO DE ALTAS APOSTAS',
+        statBankroll: 'Saldo',
+        statVipLevel: 'Nível VIP',
+        statBestStreak: 'Melhor Sequência',
+        menuPlay: 'JOGAR AGORA',
+        menuManual: 'MANUAL E TUTORIAL',
+        menuCustomize: 'PERSONALIZAR MESA E CARTAS',
+        lobbyFooter: 'Blackjack paga 3:2 • Crupiê para no 17 • Progresso salvo automaticamente',
+        btnMenu: 'Menu',
+        btnTurbo: 'Turbo',
+        btnHelp: 'Ajuda',
+        btnStyle: 'Estilo',
+        missionTag: '🎯 Missão',
+        tableRulesBanner: 'BLACKJACK PAGA 3 PARA 2 • CRUPIÊ PARA NO 17',
+        dealerLabel: 'Crupiê',
+        playerHandLabel: 'Sua Mão',
+        handSplitLabel: 'Mão',
+        hintPrefix: '💡 Dica:',
+        betLabel: 'Aposta',
+        btnClear: 'Limpar',
+        btnRebet: 'Repetir',
+        btnAllIn: 'All-In',
+        btnDeal: 'Distribuir',
+        btnRescue: '🎁 Resgate Diário (+$1,000)',
+        btnHit: 'Pedir',
+        btnStand: 'Parar',
+        btnDouble: 'Dobrar',
+        btnSplit: 'Dividir',
+        btnInsurance: 'Seguro',
+        manualTitle: '📖 Manual e Tutorial VIP',
+        tabBasics: '1. Objetivo e Cartas',
+        tabActions: '2. Ações',
+        tabVip: '3. Sequências e VIP',
+        tabStrategy: '4. Estratégia Pro',
+        customizerTitle: '🎨 Estúdio de Personalização',
+        secCardColors: 'Cores das Cartas',
+        secFelts: 'Tapete da Mesa',
+        secBacks: 'Verso das Cartas',
+        secChips: 'Estilo das Fichas',
+        statsTitle: '📊 Estatísticas ao Vivo',
+        statHands: 'Mãos Jogadas',
+        statWinrate: '% Vitórias',
+        statMaxBank: 'Recorde Saldo',
+        statBlackjacks: 'Blackjacks 21',
+        statMissions: 'Missões Concluídas',
+        vipLvlShort: 'VIP Nv.',
+        lvlShort: 'Nv.',
+        msgWinBJ: '🃏 BLACKJACK NATURAL!',
+        msgWin: '🎉 VOCÊ VENCEU!',
+        msgStreakTag: 'Sequência',
+        msgBust: '💥 ESTOUROU (BUST)!',
+        msgDealerWins: '❌ A BANCA VENCEU',
+        msgPush: '🤝 EMPATE — Aposta devolvida',
+        msgInsuranceBought: '🛡️ Seguro contratado por',
+        msgInsuranceWon: '🛡️ Seguro Ganho!',
+        msgRescue: '🎁 Resgate Diário recebido! +$1,000',
+        msgMissionDone: '🎯 Missão Concluída!',
+        msgLevelUp: '👑 Subiu para Nível VIP',
+        advHit: 'PEDIR',
+        advStand: 'PARAR',
+        advDouble: 'DOBRAR',
+        advSplit: 'DIVIDIR',
+        m_win_21: 'Vença uma mão com exatamente 21 pontos',
+        m_win_double: 'Vença após dobrar sua aposta',
+        m_streak_3: 'Consiga 3 vitórias seguidas',
+        m_natural_bj: 'Faça um Blackjack Natural (21 em 2 cartas)',
+        m_play_5: 'Complete 5 mãos na mesa',
+        c_ivory: 'Marfim Clássico',
+        c_neon: 'Escuro Neon',
+        c_gold_ebony: 'Ouro e Ébano',
+        c_fourcolor: '4 Cores Pro',
+        c_vintage: 'Pergaminho Vintage',
+        c_arctic: 'Cristal Ártico',
+        f_classic: 'Verde Clássico',
+        f_crimson: 'Vermelho VIP',
+        f_neon: 'Azul Noite Neon',
+        f_obsidian: 'Preto Ouro Elite',
+        f_emerald: 'Esmeralda Real',
+        f_imperial: 'Roxo Imperial',
+        b_royal: 'Azul Real',
+        b_gold: 'Ouro Geométrico',
+        b_cyber: 'Neon Cyber',
+        b_ruby: 'Dragão Carmesim',
+        b_galaxy: 'Galáxia Noturna',
+        b_platinum: 'Platina Real',
+        ch_classic: 'Clássicas Cassino',
+        ch_neon: 'Brilho Neon',
+        ch_gold: 'Ouro Maciço',
+        manualBasicsHTML: `<div class="manual-box"><h4>🎯 Objetivo</h4><p>Vença o crupiê chegando o mais perto possível de <strong>21 pontos</strong> sem estourar.</p></div><div class="manual-box"><h4>🃏 Valores</h4><p>• <strong>2 a 10:</strong> Valor nominal.<br>• <strong>J, Q, K:</strong> Valem <strong>10 pontos</strong>.<br>• <strong>Ás (A):</strong> Vale <strong>11</strong> ou <strong>1</strong> automaticamente.</p></div>`,
+        manualActionsHTML: `<div class="manual-box"><h4>🟢 Pedir / 🔴 Parar / 🔵 Dobrar / 🟣 Dividir</h4><p>Use <strong>Dobrar</strong> nas 2 primeiras cartas para dobrar a aposta e receber 1 carta. Use <strong>Dividir</strong> em pares iguais.</p></div>`,
+        manualVipHTML: `<div class="manual-box"><h4>🔥 Hot Streak & VIP</h4><p>3 vitórias seguidas ativam bônus de <strong>+25%</strong> (e <strong>+50%</strong> com 5+). Ganhe XP para desbloquear novos visuais!</p></div>`,
+        manualStrategyHTML: `<div class="manual-box"><h4>🧠 Dica Rápida</h4><p>Pare com 17+. Com 12 a 16, pare se o crupiê mostrar 2 a 6, caso contrário peça carta.</p></div>`
+      },
+      fr: {
+        lobbySubtitle: 'SALON PRIVÉ HAUTES MISES',
+        statBankroll: 'Solde',
+        statVipLevel: 'Niveau VIP',
+        statBestStreak: 'Meilleure Série',
+        menuPlay: 'JOUER MAINTENANT',
+        menuManual: 'MANUEL & TUTORIEL',
+        menuCustomize: 'PERSONNALISER TABLE & CARTES',
+        lobbyFooter: 'Le Blackjack paie 3:2 • Le croupier s’arrête à 17 • Sauvegarde auto',
+        btnMenu: 'Menu',
+        btnTurbo: 'Turbo',
+        btnHelp: 'Aide',
+        btnStyle: 'Style',
+        missionTag: '🎯 Mission',
+        tableRulesBanner: 'BLACKJACK PAIE 3 POUR 2 • LE CROUPIER RESTE À 17',
+        dealerLabel: 'Croupier',
+        playerHandLabel: 'Votre Main',
+        handSplitLabel: 'Main',
+        hintPrefix: '💡 Conseil :',
+        betLabel: 'Mise',
+        btnClear: 'Effacer',
+        btnRebet: 'Rejouer',
+        btnAllIn: 'Tapis',
+        btnDeal: 'Distribuer',
+        btnRescue: '🎁 Bonus Quotidien (+$1,000)',
+        btnHit: 'Tirer',
+        btnStand: 'Rester',
+        btnDouble: 'Doubler',
+        btnSplit: 'Séparer',
+        btnInsurance: 'Assurance',
+        manualTitle: '📖 Manuel & Tutoriel VIP',
+        tabBasics: '1. Règles & Cartes',
+        tabActions: '2. Actions',
+        tabVip: '3. Séries & VIP',
+        tabStrategy: '4. Stratégie Pro',
+        customizerTitle: '🎨 Studio de Personnalisation',
+        secCardColors: 'Couleurs des Cartes',
+        secFelts: 'Tapis de Table',
+        secBacks: 'Dos des Cartes',
+        secChips: 'Style des Jetons',
+        statsTitle: '📊 Statistiques en Direct',
+        statHands: 'Mains Jouées',
+        statWinrate: '% Victoires',
+        statMaxBank: 'Solde Record',
+        statBlackjacks: 'Blackjacks 21',
+        statMissions: 'Missions Réussies',
+        vipLvlShort: 'VIP Niv.',
+        lvlShort: 'Niv.',
+        msgWinBJ: '🃏 BLACKJACK NATUREL !',
+        msgWin: '🎉 VOUS GAGNEZ !',
+        msgStreakTag: 'Série',
+        msgBust: '💥 DÉPASSÉ (BUST) !',
+        msgDealerWins: '❌ LA BANQUE GAGNE',
+        msgPush: '🤝 ÉGALITÉ — Mise rendue',
+        msgInsuranceBought: '🛡️ Assurance prise pour',
+        msgInsuranceWon: '🛡️ Assurance Gagnée !',
+        msgRescue: '🎁 Bonus reçu ! +$1,000',
+        msgMissionDone: '🎯 Mission Accomplie !',
+        msgLevelUp: '👑 Niveau VIP atteint :',
+        advHit: 'TIRER',
+        advStand: 'RESTER',
+        advDouble: 'DOUBLER',
+        advSplit: 'SÉPARER',
+        m_win_21: 'Gagnez une main avec exactement 21 points',
+        m_win_double: 'Gagnez après avoir doublé votre mise',
+        m_streak_3: 'Obtenez 3 victoires consécutives',
+        m_natural_bj: 'Obtenez un Blackjack Naturel (21 en 2 cartes)',
+        m_play_5: 'Jouez 5 mains à la table',
+        c_ivory: 'Ivoire Classique',
+        c_neon: 'Néon Sombre',
+        c_gold_ebony: 'Or & Ébène',
+        c_fourcolor: '4 Couleurs Pro',
+        c_vintage: 'Parchemin Vintage',
+        c_arctic: 'Cristal Arctique',
+        f_classic: 'Vert Classique',
+        f_crimson: 'Rouge Casino VIP',
+        f_neon: 'Bleu Nuit Néon',
+        f_obsidian: 'Noir Or Élite',
+        f_emerald: 'Émeraude Royale',
+        f_imperial: 'Pourpre Impérial',
+        b_royal: 'Bleu Royal',
+        b_gold: 'Or Géométrique',
+        b_cyber: 'Néon Cyber',
+        b_ruby: 'Dragon Cramoisi',
+        b_galaxy: 'Galaxie Nocturne',
+        b_platinum: 'Platine Royal',
+        ch_classic: 'Jetons Classiques',
+        ch_neon: 'Néon Glow',
+        ch_gold: 'Or Massif',
+        manualBasicsHTML: `<div class="manual-box"><h4>🎯 Objectif</h4><p>Battez le croupier en vous approchant le plus possible de <strong>21 points</strong> sans dépasser.</p></div><div class="manual-box"><h4>🃏 Valeur des Cartes</h4><p>• <strong>2 à 10 :</strong> Valeur nominale.<br>• <strong>V, D, R :</strong> Valent <strong>10 points</strong>.<br>• <strong>As (A) :</strong> Vaut <strong>11</strong> ou <strong>1</strong> automatiquement.</p></div>`,
+        manualActionsHTML: `<div class="manual-box"><h4>Actions</h4><p><strong>Tirer</strong> pour une carte, <strong>Rester</strong> pour garder son score, <strong>Doubler</strong> sur 2 cartes, <strong>Séparer</strong> une paire.</p></div>`,
+        manualVipHTML: `<div class="manual-box"><h4>🔥 Hot Streak & VIP</h4><p>3 victoires d'affilée activent un bonus de <strong>+25%</strong> (+50% à 5+). Gagnez de l'XP pour débloquer des thèmes !</p></div>`,
+        manualStrategyHTML: `<div class="manual-box"><h4>🧠 Stratégie</h4><p>Restez à 17+. De 12 à 16, restez face à un croupier faible (2-6), sinon tirez.</p></div>`
+      },
+      de: {
+        lobbySubtitle: 'EXKLUSIVE HIGH-STAKES LOUNGE',
+        statBankroll: 'Guthaben',
+        statVipLevel: 'VIP-Level',
+        statBestStreak: 'Beste Serie',
+        menuPlay: 'JETZT SPIELEN',
+        menuManual: 'HANDBUCH & TUTORIAL',
+        menuCustomize: 'TISCH & KARTEN ANPASSEN',
+        lobbyFooter: 'Blackjack zahlt 3:2 • Dealer bleibt bei 17 stehen • Auto-Speicherung',
+        btnMenu: 'Menü',
+        btnTurbo: 'Turbo',
+        btnHelp: 'Hilfe',
+        btnStyle: 'Stil',
+        missionTag: '🎯 Mission',
+        tableRulesBanner: 'BLACKJACK ZAHLT 3 ZU 2 • DEALER HÄLT BEI 17',
+        dealerLabel: 'Dealer',
+        playerHandLabel: 'Deine Hand',
+        handSplitLabel: 'Hand',
+        hintPrefix: '💡 Tipp:',
+        betLabel: 'Einsatz',
+        btnClear: 'Löschen',
+        btnRebet: 'Wiederholen',
+        btnAllIn: 'All-In',
+        btnDeal: 'Geben',
+        btnRescue: '🎁 Tages-Bonus (+$1,000)',
+        btnHit: 'Karte',
+        btnStand: 'Halten',
+        btnDouble: 'Verdoppeln',
+        btnSplit: 'Teilen',
+        btnInsurance: 'Versicherung',
+        manualTitle: '📖 VIP Handbuch & Tutorial',
+        tabBasics: '1. Ziel & Karten',
+        tabActions: '2. Aktionen',
+        tabVip: '3. Serien & VIP',
+        tabStrategy: '4. Pro-Strategie',
+        customizerTitle: '🎨 Design-Studio',
+        secCardColors: 'Kartenfarben',
+        secFelts: 'Tischfilz',
+        secBacks: 'Kartenrückseite',
+        secChips: 'Chip-Stil',
+        statsTitle: '📊 Live-Statistiken',
+        statHands: 'Gespielte Hände',
+        statWinrate: 'Siegquote',
+        statMaxBank: 'Rekord-Guthaben',
+        statBlackjacks: 'Blackjacks 21',
+        statMissions: 'Missionen erfüllt',
+        vipLvlShort: 'VIP Lv.',
+        lvlShort: 'Lv.',
+        msgWinBJ: '🃏 NATÜRLICHER BLACKJACK!',
+        msgWin: '🎉 GEWONNEN!',
+        msgStreakTag: 'Serie',
+        msgBust: '💥 ÜBERKAUFT (BUST)!',
+        msgDealerWins: '❌ BANK GEWINNT',
+        msgPush: '🤝 UNENTSCHIEDEN — Einsatz zurück',
+        msgInsuranceBought: '🛡️ Versicherung abgeschlossen:',
+        msgInsuranceWon: '🛡️ Versicherung gewonnen!',
+        msgRescue: '🎁 Tages-Bonus erhalten! +$1,000',
+        msgMissionDone: '🎯 Mission abgeschlossen!',
+        msgLevelUp: '👑 VIP-Level erreicht:',
+        advHit: 'KARTE',
+        advStand: 'HALTEN',
+        advDouble: 'VERDOPPELN',
+        advSplit: 'TEILEN',
+        m_win_21: 'Gewinne eine Hand mit genau 21 Punkten',
+        m_win_double: 'Gewinne nach dem Verdoppeln',
+        m_streak_3: 'Erreiche 3 Siege in Folge',
+        m_natural_bj: 'Erziele einen Natural Blackjack (21 mit 2 Karten)',
+        m_play_5: 'Spiele 5 Hände am Tisch',
+        c_ivory: 'Klassik Elfenbein',
+        c_neon: 'Dunkel Neon',
+        c_gold_ebony: 'Gold & Ebenholz',
+        c_fourcolor: '4-Farben Pro',
+        c_vintage: 'Vintage Pergament',
+        c_arctic: 'Arktis Kristall',
+        f_classic: 'Klassisch Grün',
+        f_crimson: 'VIP Karminrot',
+        f_neon: 'Mitternacht Neon',
+        f_obsidian: 'Obsidian Gold',
+        f_emerald: 'Königssmaragd',
+        f_imperial: 'Kaiserpurpur',
+        b_royal: 'Königsblau',
+        b_gold: 'Geometrisch Gold',
+        b_cyber: 'Cyber Neon',
+        b_ruby: 'Karmin-Drache',
+        b_galaxy: 'Nachtgalaxie',
+        b_platinum: 'Königsplatin',
+        ch_classic: 'Casino Klassik',
+        ch_neon: 'Neon Glow',
+        ch_gold: 'Massivgold',
+        manualBasicsHTML: `<div class="manual-box"><h4>🎯 Spielziel</h4><p>Schlage den Dealer, indem du so nah wie möglich an <strong>21 Punkte</strong> kommst, ohne zu überkaufen.</p></div>`,
+        manualActionsHTML: `<div class="manual-box"><h4>Aktionen</h4><p><strong>Karte</strong> ziehen, <strong>Halten</strong>, <strong>Verdoppeln</strong> bei 2 Karten oder Paare <strong>Teilen</strong>.</p></div>`,
+        manualVipHTML: `<div class="manual-box"><h4>🔥 Hot Streak & VIP</h4><p>3 Siege in Folge geben <strong>+25% Bonus</strong> (+50% ab 5 Siegen).</p></div>`,
+        manualStrategyHTML: `<div class="manual-box"><h4>🧠 Strategie</h4><p>Ab 17 immer halten. Bei 12-16 halten, wenn der Dealer 2-6 zeigt.</p></div>`
+      },
+      it: {
+        lobbySubtitle: 'SALONE PRIVATO ALTE PUNTATE',
+        statBankroll: 'Saldo',
+        statVipLevel: 'Livello VIP',
+        statBestStreak: 'Miglior Serie',
+        menuPlay: 'GIOCA ORA',
+        menuManual: 'MANUALE & TUTORIAL',
+        menuCustomize: 'PERSONALIZZA TAVOLO E CARTE',
+        lobbyFooter: 'Il Blackjack paga 3:2 • Il banco sta sul 17 • Salvataggio automatico',
+        btnMenu: 'Menu',
+        btnTurbo: 'Turbo',
+        btnHelp: 'Aiuto',
+        btnStyle: 'Stile',
+        missionTag: '🎯 Missione',
+        tableRulesBanner: 'BLACKJACK PAGA 3 A 2 • IL BANCO STA SUL 17',
+        dealerLabel: 'Banco',
+        playerHandLabel: 'La Tua Mano',
+        handSplitLabel: 'Mano',
+        hintPrefix: '💡 Consiglio:',
+        betLabel: 'Puntata',
+        btnClear: 'Cancella',
+        btnRebet: 'Ripeti',
+        btnAllIn: 'All-In',
+        btnDeal: 'Dai Carte',
+        btnRescue: '🎁 Ricarica Giornaliera (+$1,000)',
+        btnHit: 'Carta',
+        btnStand: 'Stai',
+        btnDouble: 'Raddoppia',
+        btnSplit: 'Dividi',
+        btnInsurance: 'Assicurazione',
+        manualTitle: '📖 Manuale & Tutorial VIP',
+        tabBasics: '1. Obiettivo e Carte',
+        tabActions: '2. Azioni',
+        tabVip: '3. Serie e VIP',
+        tabStrategy: '4. Strategia Pro',
+        customizerTitle: '🎨 Studio di Personalizzazione',
+        secCardColors: 'Colori delle Carte',
+        secFelts: 'Panno del Tavolo',
+        secBacks: 'Retro delle Carte',
+        secChips: 'Stile delle Fiches',
+        statsTitle: '📊 Statistiche Live',
+        statHands: 'Mani Giocate',
+        statWinrate: '% Vittorie',
+        statMaxBank: 'Record Saldo',
+        statBlackjacks: 'Blackjack 21',
+        statMissions: 'Missioni Completate',
+        vipLvlShort: 'VIP Lv.',
+        lvlShort: 'Lv.',
+        msgWinBJ: '🃏 BLACKJACK NATURALE!',
+        msgWin: '🎉 HAI VINTO!',
+        msgStreakTag: 'Serie',
+        msgBust: '💥 SBALLATO (BUST)!',
+        msgDealerWins: '❌ VINCE IL BANCO',
+        msgPush: '🤝 PAREGGIO — Puntata restituita',
+        msgInsuranceBought: '🛡️ Assicurazione attivata:',
+        msgInsuranceWon: '🛡️ Assicurazione Vinta!',
+        msgRescue: '🎁 Ricarica ricevuta! +$1,000',
+        msgMissionDone: '🎯 Missione Completata!',
+        msgLevelUp: '👑 Livello VIP raggiunto:',
+        advHit: 'CARTA',
+        advStand: 'STAI',
+        advDouble: 'RADDOPPIA',
+        advSplit: 'DIVIDI',
+        m_win_21: 'Vinci una mano con esattamente 21 punti',
+        m_win_double: 'Vinci dopo aver raddoppiato la puntata',
+        m_streak_3: 'Ottieni 3 vittorie consecutive',
+        m_natural_bj: 'Fai Blackjack Naturale (21 con 2 carte)',
+        m_play_5: 'Completa 5 mani al tavolo',
+        c_ivory: 'Avorio Classico',
+        c_neon: 'Scuro Neon',
+        c_gold_ebony: 'Oro ed Ebano',
+        c_fourcolor: '4 Colori Pro',
+        c_vintage: 'Pergamena Vintage',
+        c_arctic: 'Cristallo Artico',
+        f_classic: 'Verde Classico',
+        f_crimson: 'Rosso Casinò VIP',
+        f_neon: 'Blu Notte Neon',
+        f_obsidian: 'Nero Oro Elite',
+        f_emerald: 'Smeraldo Reale',
+        f_imperial: 'Porpora Imperiale',
+        b_royal: 'Blu Reale',
+        b_gold: 'Oro Geometrico',
+        b_cyber: 'Neon Cyber',
+        b_ruby: 'Drago Cremisi',
+        b_galaxy: 'Galassia Notturna',
+        b_platinum: 'Platino Reale',
+        ch_classic: 'Fiches Classiche',
+        ch_neon: 'Neon Glow',
+        ch_gold: 'Oro Massiccio',
+        manualBasicsHTML: `<div class="manual-box"><h4>🎯 Obiettivo</h4><p>Batti il banco avvicinandoti il più possibile a <strong>21 punti</strong> senza sballare.</p></div>`,
+        manualActionsHTML: `<div class="manual-box"><h4>Azioni</h4><p><strong>Carta</strong> per pescare, <strong>Stai</strong> per fermarti, <strong>Raddoppia</strong> sulle prime 2 carte, <strong>Dividi</strong> le coppie.</p></div>`,
+        manualVipHTML: `<div class="manual-box"><h4>🔥 Hot Streak & VIP</h4><p>3 vittorie di fila attivano un bonus del <strong>+25%</strong> (+50% con 5+).</p></div>`,
+        manualStrategyHTML: `<div class="manual-box"><h4>🧠 Strategia</h4><p>Stai con 17+. Da 12 a 16 stai se il banco ha 2-6, altrimenti chiedi carta.</p></div>`
+      }
+    };
+
+    /**
+     * ============================================================================
+     * MOTOR DE AUDIO PROCEDIMENTAL (WEB AUDIO API)
+     * ============================================================================
+     */
+    class SoundEngine {
+      constructor() {
+        this.ctx = null;
+        this.muted = false;
+      }
+
+      init() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) this.ctx = new AudioCtx();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+      }
+
+      playChip() {
+        if (this.muted) return;
+        this.init();
+        if (!this.ctx) return;
+
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(1450, now);
+        osc.frequency.exponentialRampToValueAtTime(2400, now + 0.045);
+
+        gain.gain.setValueAtTime(0.18, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.065);
+
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.07);
+      }
+
+      playCard() {
+        if (this.muted) return;
+        this.init();
+        if (!this.ctx) return;
+
+        const now = this.ctx.currentTime;
+        const bufferSize = this.ctx.sampleRate * 0.07;
+        const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) {
+          data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.35));
+        }
+
+        const noise = this.ctx.createBufferSource();
+        noise.buffer = buffer;
+
+        const filter = this.ctx.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.setValueAtTime(1100, now);
+
+        const gain = this.ctx.createGain();
+        gain.gain.setValueAtTime(0.24, now);
+        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.07);
+
+        noise.connect(filter);
+        filter.connect(gain);
+        gain.connect(this.ctx.destination);
+        noise.start(now);
+      }
+
+      playWin(isBlackjack = false) {
+        if (this.muted) return;
+        this.init();
+        if (!this.ctx) return;
+
+        const notes = isBlackjack ? [523.25, 659.25, 783.99, 1046.5] : [523.25, 659.25, 783.99];
+        const now = this.ctx.currentTime;
+
+        notes.forEach((freq, idx) => {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'sine';
+          const start = now + idx * 0.085;
+          osc.frequency.setValueAtTime(freq, start);
+
+          gain.gain.setValueAtTime(0.16, start);
+          gain.gain.exponentialRampToValueAtTime(0.001, start + 0.32);
+
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(start);
+          osc.stop(start + 0.34);
+        });
+      }
+
+      playLose() {
+        if (this.muted) return;
+        this.init();
+        if (!this.ctx) return;
+
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(210, now);
+        osc.frequency.linearRampToValueAtTime(115, now + 0.35);
+
+        gain.gain.setValueAtTime(0.14, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.38);
+
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.4);
+      }
+    }
+
+    /**
+     * ============================================================================
+     * SISTEMA DE PARTÍCULAS Y CONFETI DORADO
+     * ============================================================================
+     */
+    class ParticleFX {
+      constructor(canvas) {
+        this.canvas = canvas;
+        this.ctx = canvas.getContext('2d');
+        this.particles = [];
+        this.resize();
+        window.addEventListener('resize', () => this.resize());
+        this.loop();
+      }
+
+      resize() {
+        this.canvas.width = window.innerWidth;
+        this.canvas.height = window.innerHeight;
+      }
+
+      burst(count = 75) {
+        const colors = ['#fde047', '#f59e0b', '#ffffff', '#fbbf24', '#4ade80'];
+        const cx = this.canvas.width / 2;
+        const cy = this.canvas.height * 0.42;
+
+        for (let i = 0; i < count; i++) {
+          const angle = Math.random() * Math.PI * 2;
+          const speed = 3 + Math.random() * 9;
+          this.particles.push({
+            x: cx,
+            y: cy,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed - 3,
+            size: 5 + Math.random() * 6,
+            color: colors[Math.floor(Math.random() * colors.length)],
+            alpha: 1,
+            rot: Math.random() * 360,
+            vRot: (Math.random() - 0.5) * 12
+          });
+        }
+      }
+
+      loop() {
+        this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+        for (let i = this.particles.length - 1; i >= 0; i--) {
+          const p = this.particles[i];
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.25;
+          p.alpha -= 0.015;
+          p.rot += p.vRot;
+
+          if (p.alpha <= 0) {
+            this.particles.splice(i, 1);
+            continue;
+          }
+
+          this.ctx.save();
+          this.ctx.globalAlpha = p.alpha;
+          this.ctx.translate(p.x, p.y);
+          this.ctx.rotate((p.rot * Math.PI) / 180);
+          this.ctx.fillStyle = p.color;
+          this.ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65);
+          this.ctx.restore();
+        }
+        requestAnimationFrame(() => this.loop());
+      }
+    }
+
+    /**
+     * ============================================================================
+     * CATÁLOGOS DE CARTAS, PERSONALIZACIÓN Y MISIONES
+     * ============================================================================
+     */
+    const SUITS = [
+      { symbol: '♠', name: 'spades' },
+      { symbol: '♥', name: 'hearts' },
+      { symbol: '♦', name: 'diamonds' },
+      { symbol: '♣', name: 'clubs' }
+    ];
+
+    const RANKS = [
+      { label: 'A', value: 11 },
+      { label: '2', value: 2 },
+      { label: '3', value: 3 },
+      { label: '4', value: 4 },
+      { label: '5', value: 5 },
+      { label: '6', value: 6 },
+      { label: '7', value: 7 },
+      { label: '8', value: 8 },
+      { label: '9', value: 9 },
+      { label: '10', value: 10 },
+      { label: 'J', value: 10 },
+      { label: 'Q', value: 10 },
+      { label: 'K', value: 10 }
+    ];
+
+    const CARD_FACES_CATALOG = [
+      { id: 'face-ivory', key: 'c_ivory', level: 1, color: '#f8fafc' },
+      { id: 'face-fourcolor', key: 'c_fourcolor', level: 1, color: '#2563eb' },
+      { id: 'face-neon', key: 'c_neon', level: 2, color: '#22d3ee' },
+      { id: 'face-vintage', key: 'c_vintage', level: 2, color: '#fde68a' },
+      { id: 'face-gold-ebony', key: 'c_gold_ebony', level: 3, color: '#f59e0b' },
+      { id: 'face-arctic', key: 'c_arctic', level: 4, color: '#7dd3fc' }
+    ];
+
+    const FELTS_CATALOG = [
+      { id: 'felt-classic', key: 'f_classic', level: 1, color: '#0f5138' },
+      { id: 'felt-crimson', key: 'f_crimson', level: 1, color: '#7f1d1d' },
+      { id: 'felt-neon', key: 'f_neon', level: 2, color: '#1d4ed8' },
+      { id: 'felt-emerald', key: 'f_emerald', level: 2, color: '#059669' },
+      { id: 'felt-obsidian', key: 'f_obsidian', level: 3, color: '#18181b' },
+      { id: 'felt-imperial', key: 'f_imperial', level: 4, color: '#6d28d9' }
+    ];
+
+    const BACKS_CATALOG = [
+      { id: 'back-royal', key: 'b_royal', level: 1, color: '#1d4ed8' },
+      { id: 'back-ruby', key: 'b_ruby', level: 1, color: '#be123c' },
+      { id: 'back-gold', key: 'b_gold', level: 2, color: '#b45309' },
+      { id: 'back-cyber', key: 'b_cyber', level: 2, color: '#0e7490' },
+      { id: 'back-galaxy', key: 'b_galaxy', level: 3, color: '#4338ca' },
+      { id: 'back-platinum', key: 'b_platinum', level: 4, color: '#64748b' }
+    ];
+
+    const CHIPS_CATALOG = [
+      { id: 'chips-classic', key: 'ch_classic', level: 1, color: '#ef4444' },
+      { id: 'chips-neon', key: 'ch_neon', level: 2, color: '#22d3ee' },
+      { id: 'chips-gold', key: 'ch_gold', level: 3, color: '#eab308' }
+    ];
+
+    const MISSIONS_POOL = [
+      { id: 'win_21', key: 'm_win_21', reward: 200 },
+      { id: 'win_double', key: 'm_win_double', reward: 250 },
+      { id: 'streak_3', key: 'm_streak_3', reward: 350 },
+      { id: 'natural_bj', key: 'm_natural_bj', reward: 300 },
+      { id: 'play_5', key: 'm_play_5', reward: 150, target: 5 }
+    ];
+
+    const STORAGE_KEY = 'blackjack_vip_21_deluxe_v2';
+
+    /**
+     * ============================================================================
+     * CONTROLADOR PRINCIPAL DEL JUEGO
+     * ============================================================================
+     */
+    class BlackjackGame {
+      constructor() {
+        this.sound = new SoundEngine();
+        this.fx = new ParticleFX(document.getElementById('fx-canvas'));
+
+        this.state = {
+          lang: 'es',
+          bankroll: 1000,
+          displayedBankroll: 1000,
+          level: 1,
+          xp: 0,
+          streak: 0,
+          bestStreak: 0,
+          maxBankroll: 1000,
+          handsPlayed: 0,
+          handsWon: 0,
+          blackjacks: 0,
+          missionsCompleted: 0,
+          selectedFelt: 'felt-classic',
+          selectedBack: 'back-royal',
+          selectedFace: 'face-ivory',
+          selectedChips: 'chips-classic',
+          mission: null,
+          missionProgress: 0
+        };
+
+        this.deck = [];
+        this.dealerHand = [];
+        this.dealerHoleHidden = false;
+        this.playerHands = [];
+        this.activeHandIndex = 0;
+        this.currentBet = 0;
+        this.lastBet = 0;
+        this.insuranceBet = 0;
+        this.insuranceOffered = false;
+        this.phase = 'BETTING';
+
+        this.turboMode = false;
+        this.hintMode = false;
+        this.activeManualTab = 'basics';
+
+        this.loadSave();
+        this.ensureMission();
+        this.applyCosmetics();
+        this.applyLanguage(this.state.lang);
+        this.bindEvents();
+        this.renderAll();
+      }
+
+      t(key) {
+        const pack = TRANSLATIONS[this.state.lang] || TRANSLATIONS.es;
+        return pack[key] || TRANSLATIONS.es[key] || key;
+      }
+
+      applyLanguage(langCode) {
+        if (!TRANSLATIONS[langCode]) langCode = 'es';
+        this.state.lang = langCode;
+        document.documentElement.lang = langCode;
+
+        document.getElementById('lobby-lang-select').value = langCode;
+        document.getElementById('hud-lang-select').value = langCode;
+
+        document.querySelectorAll('[data-i18n]').forEach(el => {
+          const k = el.getAttribute('data-i18n');
+          el.textContent = this.t(k);
+        });
+
+        this.saveProgress();
+        this.updateLobbyUI();
+        this.updateHUD();
+        this.renderHands();
+        if (this.hintMode && this.phase === 'PLAYING') {
+          this.updateStrategyHint();
+        }
+      }
+
+      loadSave() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            Object.assign(this.state, parsed);
+            this.state.displayedBankroll = this.state.bankroll;
+          }
+        } catch (e) {
+          console.warn('Save load warning:', e);
+        }
+      }
+
+      saveProgress() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(this.state));
+        } catch (e) {
+          console.warn('Save write warning:', e);
+        }
+      }
+
+      ensureMission() {
+        if (!this.state.mission || !this.state.mission.key) {
+          const pick = MISSIONS_POOL[Math.floor(Math.random() * MISSIONS_POOL.length)];
+          this.state.mission = { ...pick };
+          this.state.missionProgress = 0;
+          this.saveProgress();
+        }
+      }
+
+      rotateMission() {
+        const candidates = MISSIONS_POOL.filter(m => !this.state.mission || m.id !== this.state.mission.id);
+        const next = candidates[Math.floor(Math.random() * candidates.length)];
+        this.state.mission = { ...next };
+        this.state.missionProgress = 0;
+      }
+
+      checkMissionEvent(eventType) {
+        const m = this.state.mission;
+        if (!m) return;
+
+        let completed = false;
+        if (m.id === eventType) {
+          if (m.target) {
+            this.state.missionProgress = (this.state.missionProgress || 0) + 1;
+            if (this.state.missionProgress >= m.target) completed = true;
+          } else {
+            completed = true;
+          }
+        }
+
+        if (completed) {
+          const reward = m.reward;
+          this.state.missionsCompleted++;
+          this.addBankroll(reward);
+          this.addXP(40);
+          this.showAchievement(`${this.t('msgMissionDone')} +$${reward} & +40 XP`);
+          this.fx.burst(55);
+          this.rotateMission();
+        }
+        this.saveProgress();
+        this.updateHUD();
+      }
+
+      evaluateHand(cards) {
+        let total = 0;
+        let aces = 0;
+
+        for (const c of cards) {
+          total += c.value;
+          if (c.label === 'A') aces++;
+        }
+
+        let softAces = aces;
+        while (total > 21 && softAces > 0) {
+          total -= 10;
+          softAces--;
+        }
+
+        const isSoft = softAces > 0 && total <= 21;
+        const isBlackjack = cards.length === 2 && total === 21;
+        const isBust = total > 21;
+
+        let display = `${total}`;
+        if (isSoft && total < 21) {
+          display = `${total - 10} / ${total}`;
+        }
+
+        return { total, isSoft, isBlackjack, isBust, display };
+      }
+
+      buildDeck() {
+        const deck = [];
+        for (let d = 0; d < 6; d++) {
+          for (const suit of SUITS) {
+            for (const rank of RANKS) {
+              deck.push({
+                suit: suit.symbol,
+                suitName: suit.name,
+                label: rank.label,
+                value: rank.value
+              });
+            }
+          }
+        }
+        for (let i = deck.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [deck[i], deck[j]] = [deck[j], deck[i]];
+        }
+        this.deck = deck;
+      }
+
+      drawCard() {
+        if (this.deck.length < 30) {
+          this.buildDeck();
+        }
+        this.sound.playCard();
+        return this.deck.pop();
+      }
+
+      addBankroll(delta) {
+        this.state.bankroll = Math.max(0, Math.round(this.state.bankroll + delta));
+        if (this.state.bankroll > this.state.maxBankroll) {
+          this.state.maxBankroll = this.state.bankroll;
+        }
+        this.animateBankrollCounter();
+        this.updateLobbyUI();
+        this.saveProgress();
+      }
+
+      animateBankrollCounter() {
+        const start = this.state.displayedBankroll;
+        const end = this.state.bankroll;
+        if (start === end) return;
+
+        const duration = 380;
+        const startTime = performance.now();
+
+        const step = (now) => {
+          const progress = Math.min(1, (now - startTime) / duration);
+          const eased = 1 - Math.pow(1 - progress, 3);
+          this.state.displayedBankroll = Math.round(start + (end - start) * eased);
+          document.getElementById('bankroll-display').textContent = `$${this.state.displayedBankroll.toLocaleString('en-US')}`;
+          if (progress < 1) requestAnimationFrame(step);
+        };
+        requestAnimationFrame(step);
+      }
+
+      addXP(amount) {
+        this.state.xp += amount;
+        let needed = this.state.level * 100;
+        let leveledUp = false;
+
+        while (this.state.xp >= needed) {
+          this.state.xp -= needed;
+          this.state.level++;
+          needed = this.state.level * 100;
+          leveledUp = true;
+        }
+
+        if (leveledUp) {
+          this.sound.playWin(true);
+          this.fx.burst(95);
+          this.showAchievement(`${this.t('msgLevelUp')} ${this.state.level}!`);
+        }
+        this.saveProgress();
+        this.updateHUD();
+        this.updateLobbyUI();
+      }
+
+      showAchievement(text) {
+        const el = document.getElementById('achievement-toast');
+        el.textContent = text;
+        el.classList.add('show');
+        clearTimeout(this.achTimer);
+        this.achTimer = setTimeout(() => el.classList.remove('show'), 3400);
+      }
+
+      showStatusToast(text, type = '') {
+        const el = document.getElementById('status-toast');
+        el.textContent = text;
+        el.className = `status-toast visible ${type}`;
+      }
+
+      hideStatusToast() {
+        document.getElementById('status-toast').classList.remove('visible');
+      }
+
+      /* ================= NAVEGACIÓN LOBBY <-> MESA ================= */
+      enterTable() {
+        this.sound.init();
+        this.sound.playCard();
+        document.getElementById('lobby-screen').classList.add('hidden');
+        document.getElementById('game-wrapper').classList.remove('hidden');
+        this.renderAll();
+      }
+
+      returnToLobby() {
+        if (this.phase === 'PLAYING' || this.phase === 'DEALER') return;
+        this.sound.playChip();
+        document.getElementById('game-wrapper').classList.add('hidden');
+        document.getElementById('lobby-screen').classList.remove('hidden');
+        this.updateLobbyUI();
+      }
+
+      updateLobbyUI() {
+        document.getElementById('lobby-bankroll').textContent = `$${this.state.bankroll.toLocaleString('en-US')}`;
+        document.getElementById('lobby-level').textContent = `${this.t('lvlShort')} ${this.state.level}`;
+        document.getElementById('lobby-vip-badge').textContent = `${this.t('vipLvlShort')} ${this.state.level}`;
+        document.getElementById('lobby-streak').textContent = `${this.state.bestStreak} 🔥`;
+      }
+
+      /* ================= APUESTAS ================= */
+      placeChip(amount) {
+        if (this.phase !== 'BETTING' && this.phase !== 'ROUND_OVER') return;
+        if (this.phase === 'ROUND_OVER') this.resetTableForNewBet();
+        if (this.state.bankroll < amount) return;
+
+        this.sound.playChip();
+        this.addBankroll(-amount);
+        this.currentBet += amount;
+        this.updateBetUI();
+      }
+
+      clearBet() {
+        if (this.phase !== 'BETTING' && this.phase !== 'ROUND_OVER') return;
+        if (this.currentBet > 0) {
+          this.sound.playChip();
+          this.addBankroll(this.currentBet);
+          this.currentBet = 0;
+          this.updateBetUI();
+        }
+      }
+
+      rebet() {
+        if (this.phase !== 'BETTING' && this.phase !== 'ROUND_OVER') return;
+        if (this.phase === 'ROUND_OVER') this.resetTableForNewBet();
+        if (this.lastBet <= 0) return;
+        const available = this.state.bankroll + this.currentBet;
+        const target = Math.min(this.lastBet, available);
+        if (target <= 0) return;
+
+        this.addBankroll(this.currentBet - target);
+        this.currentBet = target;
+        this.sound.playChip();
+        this.updateBetUI();
+      }
+
+      allIn() {
+        if (this.phase !== 'BETTING' && this.phase !== 'ROUND_OVER') return;
+        if (this.phase === 'ROUND_OVER') this.resetTableForNewBet();
+        if (this.state.bankroll <= 0) return;
+        this.sound.playChip();
+        this.currentBet += this.state.bankroll;
+        this.addBankroll(-this.state.bankroll);
+        this.updateBetUI();
+      }
+
+      dailyRescue() {
+        if (this.state.bankroll > 0 || this.currentBet > 0) return;
+        this.sound.playWin(true);
+        this.fx.burst(70);
+        this.addBankroll(1000);
+        this.showAchievement(this.t('msgRescue'));
+        this.updateBetUI();
+      }
+
+      resetTableForNewBet() {
+        this.phase = 'BETTING';
+        this.dealerHand = [];
+        this.playerHands = [];
+        this.activeHandIndex = 0;
+        this.insuranceBet = 0;
+        this.insuranceOffered = false;
+        this.hideStatusToast();
+        this.renderHands();
+      }
+
+      /* ================= RONDA DE BLACKJACK ================= */
+      async startRound() {
+        if (this.currentBet <= 0) return;
+        if (this.phase === 'ROUND_OVER') {
+          const savedBet = this.currentBet;
+          this.resetTableForNewBet();
+          this.currentBet = savedBet;
+        }
+
+        this.lastBet = this.currentBet;
+        this.phase = 'PLAYING';
+        this.insuranceBet = 0;
+        this.insuranceOffered = false;
+        this.hideStatusToast();
+
+        if (this.deck.length < 30) this.buildDeck();
+
+        this.dealerHand = [];
+        this.dealerHoleHidden = true;
+        this.playerHands = [{
+          cards: [],
+          bet: this.currentBet,
+          doubled: false,
+          stood: false,
+          busted: false,
+          isSplit: false,
+          result: ''
+        }];
+        this.activeHandIndex = 0;
+
+        this.updateControlsVisibility();
+
+        const delay = () => this.sleep(this.turboMode ? 90 : 210);
+
+        this.playerHands[0].cards.push(this.drawCard());
+        this.renderHands();
+        await delay();
+
+        this.dealerHand.push(this.drawCard());
+        this.renderHands();
+        await delay();
+
+        this.playerHands[0].cards.push(this.drawCard());
+        this.renderHands();
+        await delay();
+
+        this.dealerHand.push(this.drawCard());
+        this.renderHands();
+
+        if (this.dealerHand[0].label === 'A' && this.state.bankroll >= Math.floor(this.currentBet / 2)) {
+          this.insuranceOffered = true;
+        }
+
+        const playerEval = this.evaluateHand(this.playerHands[0].cards);
+        const dealerEval = this.evaluateHand(this.dealerHand);
+
+        if (playerEval.isBlackjack || (dealerEval.isBlackjack && !this.insuranceOffered)) {
+          await this.sleep(this.turboMode ? 180 : 400);
+          await this.resolveDealerAndPayouts();
+          return;
+        }
+
+        this.updateActionButtons();
+        this.updateStrategyHint();
+      }
+
+      async takeInsurance() {
+        if (!this.insuranceOffered || this.phase !== 'PLAYING') return;
+        const insCost = Math.floor(this.playerHands[0].bet / 2);
+        if (this.state.bankroll < insCost) return;
+
+        this.sound.playChip();
+        this.addBankroll(-insCost);
+        this.insuranceBet = insCost;
+        this.insuranceOffered = false;
+        this.showAchievement(`${this.t('msgInsuranceBought')} $${insCost}`);
+
+        const dealerEval = this.evaluateHand(this.dealerHand);
+        if (dealerEval.isBlackjack) {
+          await this.sleep(300);
+          await this.resolveDealerAndPayouts();
+          return;
+        }
+
+        this.updateActionButtons();
+      }
+
+      async hit() {
+        if (this.phase !== 'PLAYING') return;
+        this.insuranceOffered = false;
+
+        const hand = this.playerHands[this.activeHandIndex];
+        hand.cards.push(this.drawCard());
+        this.renderHands();
+
+        const evalRes = this.evaluateHand(hand.cards);
+        if (evalRes.isBust) {
+          hand.busted = true;
+          hand.stood = true;
+          this.triggerShake();
+          this.sound.playLose();
+          await this.advanceToNextHandOrDealer();
+        } else if (evalRes.total === 21) {
+          hand.stood = true;
+          await this.advanceToNextHandOrDealer();
+        } else {
+          this.updateActionButtons();
+          this.updateStrategyHint();
+        }
+      }
+
+      async stand() {
+        if (this.phase !== 'PLAYING') return;
+        this.insuranceOffered = false;
+        this.playerHands[this.activeHandIndex].stood = true;
+        await this.advanceToNextHandOrDealer();
+      }
+
+      async doubleDown() {
+        if (this.phase !== 'PLAYING') return;
+        const hand = this.playerHands[this.activeHandIndex];
+        if (hand.cards.length !== 2 || this.state.bankroll < hand.bet) return;
+
+        this.insuranceOffered = false;
+        this.sound.playChip();
+        this.addBankroll(-hand.bet);
+        hand.bet *= 2;
+        hand.doubled = true;
+        this.currentBet = this.playerHands.reduce((acc, h) => acc + h.bet, 0);
+        this.updateBetUI();
+
+        hand.cards.push(this.drawCard());
+        hand.stood = true;
+        this.renderHands();
+
+        if (this.evaluateHand(hand.cards).isBust) {
+          hand.busted = true;
+          this.triggerShake();
+          this.sound.playLose();
+        }
+
+        await this.sleep(this.turboMode ? 150 : 320);
+        await this.advanceToNextHandOrDealer();
+      }
+
+      async splitHand() {
+        if (this.phase !== 'PLAYING' || this.playerHands.length !== 1) return;
+
+        const hand = this.playerHands[0];
+        if (hand.cards.length !== 2 || hand.cards[0].value !== hand.cards[1].value) return;
+        if (this.state.bankroll < hand.bet) return;
+
+        this.insuranceOffered = false;
+        this.sound.playChip();
+        this.addBankroll(-hand.bet);
+
+        const card1 = hand.cards[0];
+        const card2 = hand.cards[1];
+
+        this.playerHands = [
+          { cards: [card1], bet: hand.bet, doubled: false, stood: false, busted: false, isSplit: true, result: '' },
+          { cards: [card2], bet: hand.bet, doubled: false, stood: false, busted: false, isSplit: true, result: '' }
+        ];
+        this.activeHandIndex = 0;
+        this.currentBet = hand.bet * 2;
+        this.updateBetUI();
+
+        this.playerHands[0].cards.push(this.drawCard());
+        this.renderHands();
+        await this.sleep(this.turboMode ? 110 : 240);
+
+        this.playerHands[1].cards.push(this.drawCard());
+        this.renderHands();
+
+        if (card1.label === 'A') {
+          this.playerHands[0].stood = true;
+          this.playerHands[1].stood = true;
+          await this.sleep(300);
+          await this.resolveDealerAndPayouts();
+          return;
+        }
+
+        if (this.evaluateHand(this.playerHands[0].cards).total === 21) {
+          this.playerHands[0].stood = true;
+          await this.advanceToNextHandOrDealer();
+          return;
+        }
+
+        this.updateActionButtons();
+        this.updateStrategyHint();
+      }
+
+      async advanceToNextHandOrDealer() {
+        if (this.activeHandIndex + 1 < this.playerHands.length) {
+          this.activeHandIndex++;
+          this.renderHands();
+          const nextHand = this.playerHands[this.activeHandIndex];
+          if (this.evaluateHand(nextHand.cards).total === 21) {
+            nextHand.stood = true;
+            await this.advanceToNextHandOrDealer();
+            return;
+          }
+          this.updateActionButtons();
+          this.updateStrategyHint();
+        } else {
+          await this.resolveDealerAndPayouts();
+        }
+      }
+
+      async resolveDealerAndPayouts() {
+        this.phase = 'DEALER';
+        this.insuranceOffered = false;
+        this.updateControlsVisibility();
+        document.getElementById('strategy-hint-pill').classList.remove('show');
+
+        this.dealerHoleHidden = false;
+        this.sound.playCard();
+        this.renderHands();
+
+        const allBusted = this.playerHands.every(h => h.busted);
+        const singleNaturalBJ = this.playerHands.length === 1 &&
+          !this.playerHands[0].isSplit &&
+          this.evaluateHand(this.playerHands[0].cards).isBlackjack;
+
+        if (!allBusted && !singleNaturalBJ) {
+          await this.sleep(this.turboMode ? 180 : 420);
+          while (this.evaluateHand(this.dealerHand).total < 17) {
+            this.dealerHand.push(this.drawCard());
+            this.renderHands();
+            await this.sleep(this.turboMode ? 180 : 420);
+          }
+        }
+
+        const dealerEval = this.evaluateHand(this.dealerHand);
+        let totalReturned = 0;
+        let netProfit = 0;
+        let gotNaturalBJ = false;
+
+        if (this.insuranceBet > 0) {
+          if (dealerEval.isBlackjack) {
+            totalReturned += this.insuranceBet * 3;
+            netProfit += this.insuranceBet * 2;
+            this.showAchievement(`${this.t('msgInsuranceWon')} +$${this.insuranceBet * 2}`);
+          } else {
+            netProfit -= this.insuranceBet;
+          }
+        }
+
+        const streakBonusRate = this.state.streak >= 5 ? 0.50 : (this.state.streak >= 3 ? 0.25 : 0);
+
+        for (const hand of this.playerHands) {
+          const pEval = this.evaluateHand(hand.cards);
+          const isNatBJ = !hand.isSplit && pEval.isBlackjack;
+
+          if (pEval.isBust) {
+            hand.result = 'bust';
+            netProfit -= hand.bet;
+          } else if (isNatBJ && !dealerEval.isBlackjack) {
+            const baseWin = Math.floor(hand.bet * 1.5);
+            const bonus = Math.floor(baseWin * streakBonusRate);
+            totalReturned += hand.bet + baseWin + bonus;
+            netProfit += baseWin + bonus;
+            hand.result = 'blackjack';
+            gotNaturalBJ = true;
+            this.state.blackjacks++;
+          } else if (dealerEval.isBlackjack && !isNatBJ) {
+            hand.result = 'lose';
+            netProfit -= hand.bet;
+          } else if (dealerEval.isBust || pEval.total > dealerEval.total) {
+            const bonus = Math.floor(hand.bet * streakBonusRate);
+            totalReturned += hand.bet * 2 + bonus;
+            netProfit += hand.bet + bonus;
+            hand.result = 'win';
+
+            if (pEval.total === 21) this.checkMissionEvent('win_21');
+            if (hand.doubled) this.checkMissionEvent('win_double');
+          } else if (pEval.total === dealerEval.total) {
+            totalReturned += hand.bet;
+            hand.result = 'push';
+          } else {
+            hand.result = 'lose';
+            netProfit -= hand.bet;
+          }
+        }
+
+        this.state.handsPlayed++;
+        this.checkMissionEvent('play_5');
+
+        if (gotNaturalBJ) {
+          this.checkMissionEvent('natural_bj');
+        }
+
+        if (netProfit > 0) {
+          this.state.handsWon++;
+          this.state.streak++;
+          if (this.state.streak > this.state.bestStreak) {
+            this.state.bestStreak = this.state.streak;
+          }
+          if (this.state.streak >= 3) {
+            this.checkMissionEvent('streak_3');
+          }
+
+          this.sound.playWin(gotNaturalBJ);
+          if (gotNaturalBJ) {
+            this.fx.burst(110);
+            this.showStatusToast(`${this.t('msgWinBJ')} +$${netProfit}`, 'blackjack');
+          } else {
+            const streakTag = streakBonusRate > 0 ? ` (🔥 +${Math.round(streakBonusRate * 100)}% ${this.t('msgStreakTag')})` : '';
+            this.showStatusToast(`${this.t('msgWin')} +$${netProfit}${streakTag}`, 'win');
+          }
+          this.addXP(gotNaturalBJ ? 45 : 25);
+        } else if (netProfit < 0) {
+          this.state.streak = 0;
+          this.sound.playLose();
+          this.triggerShake();
+          const bustMsg = this.playerHands.every(h => h.busted) ? this.t('msgBust') : this.t('msgDealerWins');
+          this.showStatusToast(`${bustMsg} (-$${Math.abs(netProfit)})`, 'lose');
+          this.addXP(10);
+        } else {
+          this.showStatusToast(this.t('msgPush'), 'push');
+          this.addXP(15);
+        }
+
+        if (totalReturned > 0) {
+          this.addBankroll(totalReturned);
+        }
+
+        this.currentBet = 0;
+        this.phase = 'ROUND_OVER';
+        this.saveProgress();
+        this.renderHands();
+        this.updateHUD();
+        this.updateBetUI();
+        this.updateControlsVisibility();
+      }
+
+      updateStrategyHint() {
+        const pill = document.getElementById('strategy-hint-pill');
+        const textEl = document.getElementById('strategy-hint-text');
+
+        if (!this.hintMode || this.phase !== 'PLAYING') {
+          pill.classList.remove('show');
+          return;
+        }
+
+        const hand = this.playerHands[this.activeHandIndex];
+        const dealerUp = this.dealerHand[0].value;
+        const pEval = this.evaluateHand(hand.cards);
+        const canSplit = this.playerHands.length === 1 && hand.cards.length === 2 && hand.cards[0].value === hand.cards[1].value && this.state.bankroll >= hand.bet;
+        const canDouble = hand.cards.length === 2 && this.state.bankroll >= hand.bet;
+
+        let adviceKey = 'advHit';
+
+        if (canSplit) {
+          const pairVal = hand.cards[0].value;
+          if (pairVal === 11 || pairVal === 8) adviceKey = 'advSplit';
+          else if (pairVal === 9 && ![7, 10, 11].includes(dealerUp)) adviceKey = 'advSplit';
+          else if ((pairVal === 2 || pairVal === 3 || pairVal === 7) && dealerUp <= 7) adviceKey = 'advSplit';
+          else if (pairVal === 6 && dealerUp <= 6) adviceKey = 'advSplit';
+          else if (pairVal === 4 && (dealerUp === 5 || dealerUp === 6)) adviceKey = 'advSplit';
+        }
+
+        if (adviceKey === 'advHit') {
+          if (pEval.isSoft) {
+            if (pEval.total >= 19) adviceKey = 'advStand';
+            else if (pEval.total === 18) {
+              if (canDouble && dealerUp >= 3 && dealerUp <= 6) adviceKey = 'advDouble';
+              else if (dealerUp <= 8) adviceKey = 'advStand';
+              else adviceKey = 'advHit';
+            } else {
+              if (canDouble && dealerUp >= 5 && dealerUp <= 6 && pEval.total >= 15) adviceKey = 'advDouble';
+              else adviceKey = 'advHit';
+            }
+          } else {
+            if (pEval.total >= 17) adviceKey = 'advStand';
+            else if (pEval.total >= 13 && pEval.total <= 16) {
+              adviceKey = dealerUp <= 6 ? 'advStand' : 'advHit';
+            } else if (pEval.total === 12) {
+              adviceKey = (dealerUp >= 4 && dealerUp <= 6) ? 'advStand' : 'advHit';
+            } else if (pEval.total === 11) {
+              adviceKey = canDouble ? 'advDouble' : 'advHit';
+            } else if (pEval.total === 10) {
+              adviceKey = (canDouble && dealerUp <= 9) ? 'advDouble' : 'advHit';
+            } else if (pEval.total === 9) {
+              adviceKey = (canDouble && dealerUp >= 3 && dealerUp <= 6) ? 'advDouble' : 'advHit';
+            } else {
+              adviceKey = 'advHit';
+            }
+          }
+        }
+
+        textEl.textContent = this.t(adviceKey);
+        pill.classList.add('show');
+      }
+
+      createCardElement(card, faceDown = false) {
+        const wrapper = document.createElement('div');
+        wrapper.className = `playing-card ${faceDown ? 'is-flipped' : ''}`;
+
+        const front = document.createElement('div');
+        front.className = `card-face card-front suit-${card.suitName}`;
+        front.innerHTML = `
+          <div class="card-corner">
+            <span class="card-rank">${card.label}</span>
+            <span class="card-suit-sm">${card.suit}</span>
+          </div>
+          <div class="card-center-suit">${card.suit}</div>
+          <div class="card-corner bottom">
+            <span class="card-rank">${card.label}</span>
+            <span class="card-suit-sm">${card.suit}</span>
+          </div>
+        `;
+
+        const back = document.createElement('div');
+        back.className = 'card-face card-back';
+
+        wrapper.appendChild(front);
+        wrapper.appendChild(back);
+        return wrapper;
+      }
+
+      renderHands() {
+        const dealerRow = document.getElementById('dealer-cards');
+        const dealerScoreEl = document.getElementById('dealer-score');
+        dealerRow.innerHTML = '';
+
+        this.dealerHand.forEach((card, idx) => {
+          const isHidden = idx === 1 && this.dealerHoleHidden;
+          dealerRow.appendChild(this.createCardElement(card, isHidden));
+        });
+
+        if (this.dealerHand.length === 0) {
+          dealerScoreEl.textContent = '0';
+          dealerScoreEl.className = 'score-badge';
+        } else if (this.dealerHoleHidden) {
+          const upEval = this.evaluateHand([this.dealerHand[0]]);
+          dealerScoreEl.textContent = upEval.display;
+          dealerScoreEl.className = 'score-badge';
+        } else {
+          const dEval = this.evaluateHand(this.dealerHand);
+          dealerScoreEl.textContent = dEval.display;
+          dealerScoreEl.className = `score-badge ${dEval.isBlackjack ? 'blackjack' : (dEval.isBust ? 'bust' : '')}`;
+        }
+
+        const container = document.getElementById('player-hands-container');
+        container.innerHTML = '';
+
+        if (this.playerHands.length === 0) {
+          container.innerHTML = `
+            <div class="single-hand-box">
+              <div class="cards-row"></div>
+              <div class="zone-header">
+                <span class="zone-label">${this.t('playerHandLabel')}</span>
+                <span class="score-badge">0</span>
+              </div>
+            </div>
+          `;
+          return;
+        }
+
+        this.playerHands.forEach((hand, idx) => {
+          const box = document.createElement('div');
+          const isActiveSplit = this.playerHands.length > 1 && this.phase === 'PLAYING' && idx === this.activeHandIndex;
+          box.className = `single-hand-box ${isActiveSplit ? 'active-split-hand' : ''}`;
+
+          const cardsRow = document.createElement('div');
+          cardsRow.className = 'cards-row';
+          hand.cards.forEach(c => cardsRow.appendChild(this.createCardElement(c, false)));
+
+          const evalRes = this.evaluateHand(hand.cards);
+          let badgeClass = 'score-badge';
+          if (evalRes.isBlackjack) badgeClass += ' blackjack';
+          else if (evalRes.isBust || hand.result === 'lose') badgeClass += ' bust';
+          else if (hand.result === 'win') badgeClass += ' win';
+
+          const labelTitle = this.playerHands.length > 1
+            ? `${this.t('handSplitLabel')} ${idx + 1} ($${hand.bet})`
+            : this.t('playerHandLabel');
+
+          const header = document.createElement('div');
+          header.className = 'zone-header';
+          header.innerHTML = `
+            <span class="zone-label">${labelTitle}</span>
+            <span class="${badgeClass}">${evalRes.display}</span>
+          `;
+
+          box.appendChild(cardsRow);
+          box.appendChild(header);
+          container.appendChild(box);
+        });
+      }
+
+      updateHUD() {
+        document.getElementById('bankroll-display').textContent = `$${this.state.displayedBankroll.toLocaleString('en-US')}`;
+
+        const needed = this.state.level * 100;
+        const pct = Math.min(100, Math.round((this.state.xp / needed) * 100));
+        document.getElementById('vip-level-text').textContent = `${this.t('vipLvlShort')} ${this.state.level}`;
+        document.getElementById('vip-xp-text').textContent = `${this.state.xp}/${needed} XP`;
+        document.getElementById('vip-xp-fill').style.width = `${pct}%`;
+
+        const streakBadge = document.getElementById('streak-badge');
+        const streakText = document.getElementById('streak-text');
+        const wrapper = document.getElementById('game-wrapper');
+
+        if (this.state.streak >= 3) {
+          const mult = this.state.streak >= 5 ? '+50%' : '+25%';
+          streakBadge.classList.add('active');
+          streakText.textContent = `${this.state.streak} (${mult})`;
+          wrapper.classList.add('hot-streak');
+        } else {
+          streakBadge.classList.remove('active');
+          streakText.textContent = `${this.state.streak}`;
+          wrapper.classList.remove('hot-streak');
+        }
+
+        if (this.state.mission) {
+          const m = this.state.mission;
+          const progStr = m.target ? ` (${this.state.missionProgress}/${m.target})` : '';
+          document.getElementById('mission-desc').textContent = `${this.t(m.key)}${progStr}`;
+          document.getElementById('mission-reward').textContent = `+$${m.reward}`;
+        }
+      }
+
+      updateBetUI() {
+        const circle = document.getElementById('bet-circle');
+        const valEl = document.getElementById('current-bet-display');
+        valEl.textContent = `$${this.currentBet.toLocaleString('en-US')}`;
+
+        if (this.currentBet > 0) circle.classList.add('has-bet');
+        else circle.classList.remove('has-bet');
+
+        document.querySelectorAll('.chips-rack .casino-chip').forEach(btn => {
+          const val = Number(btn.dataset.val);
+          btn.disabled = this.state.bankroll < val;
+        });
+
+        document.getElementById('btn-deal').disabled = this.currentBet <= 0;
+        document.getElementById('btn-clear-bet').disabled = this.currentBet <= 0;
+        document.getElementById('btn-rebet').disabled = this.lastBet <= 0 || (this.state.bankroll + this.currentBet) <= 0;
+        document.getElementById('btn-allin').disabled = this.state.bankroll <= 0;
+
+        const rescueBtn = document.getElementById('btn-rescue');
+        if (this.state.bankroll === 0 && this.currentBet === 0 && (this.phase === 'BETTING' || this.phase === 'ROUND_OVER')) {
+          rescueBtn.classList.remove('hidden');
+        } else {
+          rescueBtn.classList.add('hidden');
+        }
+      }
+
+      updateControlsVisibility() {
+        const betDock = document.getElementById('betting-controls');
+        const playDock = document.getElementById('playing-controls');
+
+        if (this.phase === 'BETTING' || this.phase === 'ROUND_OVER') {
+          betDock.classList.remove('hidden');
+          playDock.classList.add('hidden');
+        } else {
+          betDock.classList.add('hidden');
+          playDock.classList.remove('hidden');
+        }
+      }
+
+      updateActionButtons() {
+        const isPlaying = this.phase === 'PLAYING';
+        const hand = this.playerHands[this.activeHandIndex];
+
+        document.getElementById('btn-hit').disabled = !isPlaying;
+        document.getElementById('btn-stand').disabled = !isPlaying;
+
+        const canDouble = isPlaying && hand && hand.cards.length === 2 && this.state.bankroll >= hand.bet;
+        document.getElementById('btn-double').disabled = !canDouble;
+
+        const canSplit = isPlaying &&
+          this.playerHands.length === 1 &&
+          hand &&
+          hand.cards.length === 2 &&
+          hand.cards[0].value === hand.cards[1].value &&
+          this.state.bankroll >= hand.bet;
+
+        const splitBtn = document.getElementById('btn-split');
+        if (canSplit) {
+          splitBtn.classList.remove('hidden');
+          splitBtn.disabled = false;
+        } else {
+          splitBtn.classList.add('hidden');
+        }
+
+        const insBtn = document.getElementById('btn-insurance');
+        if (isPlaying && this.insuranceOffered) {
+          insBtn.classList.remove('hidden');
+          insBtn.disabled = false;
+        } else {
+          insBtn.classList.add('hidden');
+        }
+      }
+
+      renderAll() {
+        this.renderHands();
+        this.updateHUD();
+        this.updateBetUI();
+        this.updateControlsVisibility();
+        this.updateLobbyUI();
+      }
+
+      applyCosmetics() {
+        document.body.className = `${this.state.selectedFelt} ${this.state.selectedBack} ${this.state.selectedFace} ${this.state.selectedChips}`;
+      }
+
+      /* ================= MODALES: MANUAL, ESTUDIO VIP Y STATS ================= */
+      openManualModal(tabName = 'basics') {
+        this.activeManualTab = tabName;
+        document.querySelectorAll('.manual-tab-btn').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.tab === tabName);
+        });
+
+        const contentMap = {
+          basics: 'manualBasicsHTML',
+          actions: 'manualActionsHTML',
+          vip: 'manualVipHTML',
+          strategy: 'manualStrategyHTML'
+        };
+
+        document.getElementById('manual-content-area').innerHTML = this.t(contentMap[tabName] || 'manualBasicsHTML');
+        document.getElementById('manual-modal').classList.remove('hidden');
+      }
+
+      openStatsModal() {
+        document.getElementById('stat-hands').textContent = this.state.handsPlayed;
+        const wr = this.state.handsPlayed > 0
+          ? Math.round((this.state.handsWon / this.state.handsPlayed) * 100)
+          : 0;
+        document.getElementById('stat-winrate').textContent = `${wr}%`;
+        document.getElementById('stat-best-streak').textContent = this.state.bestStreak;
+        document.getElementById('stat-max-bank').textContent = `$${this.state.maxBankroll.toLocaleString('en-US')}`;
+        document.getElementById('stat-blackjacks').textContent = this.state.blackjacks;
+        document.getElementById('stat-missions').textContent = this.state.missionsCompleted;
+
+        document.getElementById('stats-modal').classList.remove('hidden');
+      }
+
+      renderCosmeticSection(containerId, catalog, stateProp) {
+        const container = document.getElementById(containerId);
+        container.innerHTML = '';
+
+        catalog.forEach(item => {
+          const unlocked = this.state.level >= item.level;
+          const selected = this.state[stateProp] === item.id;
+          const btn = document.createElement('button');
+          btn.className = `cosmetic-item ${selected ? 'selected' : ''} ${!unlocked ? 'locked' : ''}`;
+          const lockTag = !unlocked ? ` (${this.t('lvlShort')}${item.level})` : '';
+          btn.innerHTML = `
+            <span>${this.t(item.key)}${lockTag}</span>
+            <span class="swatch" style="background:${item.color}"></span>
+          `;
+          if (unlocked) {
+            btn.onclick = () => {
+              this.sound.playChip();
+              this.state[stateProp] = item.id;
+              this.applyCosmetics();
+              this.saveProgress();
+              this.openVipModal();
+            };
+          }
+          container.appendChild(btn);
+        });
+      }
+
+      openVipModal() {
+        // Renderizar cartas de vista previa en vivo
+        const p1 = document.getElementById('preview-card-front-1');
+        const p2 = document.getElementById('preview-card-front-2');
+        const pb = document.getElementById('preview-card-back');
+        p1.innerHTML = '';
+        p2.innerHTML = '';
+        pb.innerHTML = '';
+
+        p1.appendChild(this.createCardElement({ suit: '♠', suitName: 'spades', label: 'A', value: 11 }, false));
+        p2.appendChild(this.createCardElement({ suit: '♥', suitName: 'hearts', label: 'K', value: 10 }, false));
+        pb.appendChild(this.createCardElement({ suit: '♦', suitName: 'diamonds', label: 'Q', value: 10 }, true));
+
+        this.renderCosmeticSection('face-options', CARD_FACES_CATALOG, 'selectedFace');
+        this.renderCosmeticSection('felt-options', FELTS_CATALOG, 'selectedFelt');
+        this.renderCosmeticSection('back-options', BACKS_CATALOG, 'selectedBack');
+        this.renderCosmeticSection('chip-options', CHIPS_CATALOG, 'selectedChips');
+
+        document.getElementById('vip-modal').classList.remove('hidden');
+      }
+
+      triggerShake() {
+        const wrapper = document.getElementById('game-wrapper');
+        wrapper.classList.remove('shake');
+        void wrapper.offsetWidth;
+        wrapper.classList.add('shake');
+      }
+
+      sleep(ms) {
+        return new Promise(resolve => setTimeout(resolve, ms));
+      }
+
+      bindEvents() {
+        // Lobby Buttons
+        document.getElementById('btn-enter-game').addEventListener('click', () => this.enterTable());
+        document.getElementById('btn-open-manual').addEventListener('click', () => this.openManualModal('basics'));
+        document.getElementById('btn-open-customizer').addEventListener('click', () => this.openVipModal());
+        document.getElementById('btn-back-lobby').addEventListener('click', () => this.returnToLobby());
+
+        // Selectores de Idioma
+        document.getElementById('lobby-lang-select').addEventListener('change', (e) => this.applyLanguage(e.target.value));
+        document.getElementById('hud-lang-select').addEventListener('change', (e) => this.applyLanguage(e.target.value));
+
+        // Pestañas del Manual
+        document.querySelectorAll('.manual-tab-btn').forEach(btn => {
+          btn.addEventListener('click', () => this.openManualModal(btn.dataset.tab));
+        });
+
+        // Fichas
+        document.querySelectorAll('.chips-rack .casino-chip').forEach(btn => {
+          btn.addEventListener('click', () => this.placeChip(Number(btn.dataset.val)));
+        });
+
+        // Controles de Apuesta
+        document.getElementById('btn-clear-bet').addEventListener('click', () => this.clearBet());
+        document.getElementById('btn-rebet').addEventListener('click', () => this.rebet());
+        document.getElementById('btn-allin').addEventListener('click', () => this.allIn());
+        document.getElementById('btn-deal').addEventListener('click', () => this.startRound());
+        document.getElementById('btn-rescue').addEventListener('click', () => this.dailyRescue());
+
+        // Controles de Jugada
+        document.getElementById('btn-hit').addEventListener('click', () => this.hit());
+        document.getElementById('btn-stand').addEventListener('click', () => this.stand());
+        document.getElementById('btn-double').addEventListener('click', () => this.doubleDown());
+        document.getElementById('btn-split').addEventListener('click', () => this.splitHand());
+        document.getElementById('btn-insurance').addEventListener('click', () => this.takeInsurance());
+
+        // HUD Toggles
+        document.getElementById('btn-hud-manual').addEventListener('click', () => this.openManualModal('basics'));
+
+        document.getElementById('btn-turbo').addEventListener('click', (e) => {
+          this.turboMode = !this.turboMode;
+          e.currentTarget.classList.toggle('active-toggle', this.turboMode);
+          document.documentElement.style.setProperty('--anim-speed', this.turboMode ? '0.45' : '1');
+        });
+
+        document.getElementById('btn-hint-toggle').addEventListener('click', (e) => {
+          this.hintMode = !this.hintMode;
+          e.currentTarget.classList.toggle('active-toggle', this.hintMode);
+          this.updateStrategyHint();
+        });
+
+        document.getElementById('btn-sound').addEventListener('click', (e) => {
+          this.sound.muted = !this.sound.muted;
+          e.currentTarget.textContent = this.sound.muted ? '🔇' : '🔊';
+        });
+
+        document.getElementById('btn-stats').addEventListener('click', () => this.openStatsModal());
+        document.getElementById('btn-vip-shop').addEventListener('click', () => this.openVipModal());
+
+        document.querySelectorAll('.close-modal').forEach(btn => {
+          btn.addEventListener('click', () => {
+            document.getElementById(btn.dataset.close).classList.add('hidden');
+          });
+        });
+
+        document.querySelectorAll('.modal-backdrop').forEach(backdrop => {
+          backdrop.addEventListener('click', (e) => {
+            if (e.target === backdrop) backdrop.classList.add('hidden');
+          });
+        });
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      window.blackjackApp = new BlackjackGame();
+    });
+  </script>
+</body>
+</html>
